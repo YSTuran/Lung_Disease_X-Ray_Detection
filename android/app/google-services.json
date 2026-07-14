@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "654675580088",
+    "project_id": "lungdiseasedetection-ef63d",
+    "storage_bucket": "lungdiseasedetection-ef63d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:654675580088:android:a9d3c01b169ef89253104d",
+        "android_client_info": {
+          "package_name": "yusufs.turan.lung_disease_detection"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAP-N-cV768B-giPamDc3oCVozq3kThJyM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

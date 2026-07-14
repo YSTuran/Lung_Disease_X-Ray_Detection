@@ -1,0 +1,134 @@
+from typing import Any
+
+from .database import get_connection, get_or_create_demo_user
+
+DEFAULT_PROFILE = {
+    "display_name": "Demo User",
+    "role": "doctor",
+    "institution": "Demo Hospital",
+    "title": None,
+    "privacy_mode": "data_minimization",
+    "updated_at": None,
+}
+
+
+def _resolve_user(user: dict | None) -> dict:
+    return user or get_or_create_demo_user()
+
+
+def get_profile(user: dict | None = None) -> dict[str, Any]:
+    return _get_database_profile(user)
+
+
+def update_profile(update: dict[str, Any], user: dict | None = None) -> dict[str, Any]:
+    return _update_database_profile(update, user)
+
+
+def _get_database_profile(user: dict | None = None) -> dict[str, Any]:
+    user = _resolve_user(user)
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO profiles (user_id, display_name, institution, title)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (user_id) DO NOTHING
+                """,
+                (
+                    user["id"],
+                    DEFAULT_PROFILE["display_name"],
+                    DEFAULT_PROFILE["institution"],
+                    DEFAULT_PROFILE["title"],
+                ),
+            )
+            cursor.execute(
+                """
+                SELECT
+                    profiles.display_name,
+                    users.role,
+                    profiles.institution,
+                    profiles.title,
+                    profiles.updated_at
+                FROM profiles
+                JOIN users ON users.id = profiles.user_id
+                WHERE profiles.user_id = %s
+                """,
+                (user["id"],),
+            )
+            profile = cursor.fetchone()
+
+        connection.commit()
+
+    return _serialize_database_profile(profile)
+
+
+def _update_database_profile(update: dict[str, Any], user: dict | None = None) -> dict[str, Any]:
+    user = _resolve_user(user)
+
+    display_name = update.get("display_name")
+    institution = update.get("institution")
+    title = update.get("title")
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO profiles (user_id, display_name, institution, title)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (user_id) DO NOTHING
+                """,
+                (
+                    user["id"],
+                    DEFAULT_PROFILE["display_name"],
+                    DEFAULT_PROFILE["institution"],
+                    DEFAULT_PROFILE["title"],
+                ),
+            )
+
+            cursor.execute(
+                """
+                UPDATE profiles
+                SET
+                    display_name = COALESCE(%s, display_name),
+                    institution = COALESCE(%s, institution),
+                    title = COALESCE(%s, title)
+                WHERE user_id = %s
+                """,
+                (
+                    display_name.strip() if isinstance(display_name, str) and display_name.strip() else None,
+                    institution.strip() if isinstance(institution, str) and institution.strip() else None,
+                    title.strip() if isinstance(title, str) and title.strip() else None,
+                    user["id"],
+                ),
+            )
+            cursor.execute(
+                """
+                SELECT
+                    profiles.display_name,
+                    users.role,
+                    profiles.institution,
+                    profiles.title,
+                    profiles.updated_at
+                FROM profiles
+                JOIN users ON users.id = profiles.user_id
+                WHERE profiles.user_id = %s
+                """,
+                (user["id"],),
+            )
+            profile = cursor.fetchone()
+
+        connection.commit()
+
+    return _serialize_database_profile(profile)
+
+
+def _serialize_database_profile(profile: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "display_name": profile["display_name"],
+        "role": profile["role"],
+        "institution": profile["institution"],
+        "title": profile["title"],
+        "privacy_mode": "data_minimization",
+        "updated_at": profile["updated_at"].isoformat(),
+    }

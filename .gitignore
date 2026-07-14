@@ -1,0 +1,9 @@
+backend/.env
+backend/secrets/
+backend/certs/
+backend/venv/
+backend/__pycache__/
+backend/app/__pycache__/
+backend/data/*.json
+backend/data/*.png
+*.pyc

@@ -1,0 +1,169 @@
+package yusufs.turan.lung_disease_detection.ui.auth
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import yusufs.turan.lung_disease_detection.core.network.RetrofitClient
+import yusufs.turan.lung_disease_detection.data.auth.FirebaseAuthManager
+import yusufs.turan.lung_disease_detection.data.remote.dto.AuthMeResponse
+import yusufs.turan.lung_disease_detection.data.repository.AuthRepository
+
+data class AuthUiState(
+    val email: String = "",
+    val password: String = "",
+    val confirmPassword: String = "",
+    val isRegisterMode: Boolean = false,
+    val isLoading: Boolean = false,
+    val isLoggedIn: Boolean = false,
+    val backendUser: AuthMeResponse? = null,
+    val errorMessage: String? = null
+)
+
+class AuthViewModel(
+    private val authRepository: AuthRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(
+        AuthUiState(isLoggedIn = authRepository.hasLoggedInUser())
+    )
+    val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    init {
+        if (authRepository.hasLoggedInUser()) {
+            loadBackendUser()
+        }
+    }
+
+    fun onEmailChange(value: String) {
+        _uiState.update { it.copy(email = value, errorMessage = null) }
+    }
+
+    fun onPasswordChange(value: String) {
+        _uiState.update { it.copy(password = value, errorMessage = null) }
+    }
+
+    fun onConfirmPasswordChange(value: String) {
+        _uiState.update { it.copy(confirmPassword = value, errorMessage = null) }
+    }
+
+    fun toggleMode() {
+        _uiState.update {
+            it.copy(
+                isRegisterMode = !it.isRegisterMode,
+                password = "",
+                confirmPassword = "",
+                errorMessage = null
+            )
+        }
+    }
+
+    fun submit() {
+        val state = _uiState.value
+        val validationError = validate(state)
+
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            val result = if (state.isRegisterMode) {
+                authRepository.register(state.email.trim(), state.password)
+            } else {
+                authRepository.signIn(state.email.trim(), state.password)
+            }
+
+            result
+                .onSuccess { backendUser ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isLoggedIn = true,
+                            backendUser = backendUser,
+                            password = "",
+                            confirmPassword = "",
+                            errorMessage = null
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = throwable.message ?: "Islem basarisiz oldu."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun signOut() {
+        authRepository.signOut()
+        _uiState.update {
+            AuthUiState(email = it.email)
+        }
+    }
+
+    private fun loadBackendUser() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            authRepository.loadBackendUser()
+                .onSuccess { backendUser ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isLoggedIn = true,
+                            backendUser = backendUser
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isLoggedIn = true,
+                            errorMessage = throwable.message ?: "Backend kullanicisi alinamadi."
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun validate(state: AuthUiState): String? {
+        if (state.email.isBlank()) {
+            return "E-posta bos olamaz."
+        }
+
+        if (state.password.length < 6) {
+            return "Sifre en az 6 karakter olmali."
+        }
+
+        if (state.isRegisterMode && state.password != state.confirmPassword) {
+            return "Sifreler eslesmiyor."
+        }
+
+        return null
+    }
+
+    companion object {
+        val Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                val repository = AuthRepository(
+                    firebaseAuthManager = FirebaseAuthManager(),
+                    apiService = RetrofitClient.api
+                )
+
+                return AuthViewModel(repository) as T
+            }
+        }
+    }
+}
