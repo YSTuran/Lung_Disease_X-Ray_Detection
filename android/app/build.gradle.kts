@@ -5,6 +5,10 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
+val backendBaseUrl = providers.gradleProperty("BACKEND_BASE_URL")
+    .orElse("https://10.0.2.2:8443/")
+    .get()
+
 android {
     namespace = "yusufs.turan.lung_disease_detection"
     compileSdk = 35
@@ -17,6 +21,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrl\"")
     }
 
     buildTypes {

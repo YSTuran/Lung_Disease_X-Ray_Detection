@@ -22,13 +22,19 @@ https://10.0.2.2:8443/
 Bu deger su dosyada tutulur:
 
 ```txt
-app/src/main/java/yusufs/turan/lung_disease_detection/core/config/AppConfig.kt
+gradle.properties
 ```
 
 Fiziksel cihaz ile test ederken bu adresi bilgisayarin lokal IP adresiyle degistir:
 
 ```txt
 https://192.168.x.x:8443/
+```
+
+Render deploy sonrasi bu degeri Render URL ile degistir:
+
+```properties
+BACKEND_BASE_URL=https://lung-xray-api.onrender.com/
 ```
 
 ## Backend'i mobil test icin baslatma

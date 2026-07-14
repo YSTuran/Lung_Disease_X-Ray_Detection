@@ -44,6 +44,12 @@ Mobil entegrasyon notlari:
 backend/docs/mobile_integration.md
 ```
 
+Render deployment notlari:
+
+```txt
+backend/docs/render_deployment.md
+```
+
 ## Endpointler
 
 ```txt
