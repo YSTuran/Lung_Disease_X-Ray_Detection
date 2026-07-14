@@ -28,7 +28,7 @@ backend/scripts/render_start.sh
 - Python surumunu `3.11.11` yapar.
 - PostgreSQL database olusturur.
 - `DATABASE_URL` degerini Render Postgres internal connection string'den alir.
-- Start sirasinda `alembic upgrade head` calistirir.
+- Deploy oncesinde `alembic upgrade head` calistirir.
 - Ardindan FastAPI uygulamasini `$PORT` uzerinden baslatir.
 
 ## 3. Firebase service account secret file
@@ -65,6 +65,14 @@ FIREBASE_WEB_API_KEY
 ```
 
 `DATABASE_URL` Render Postgres'ten otomatik gelir.
+
+Manuel Web Service olusturduysan `DATABASE_URL` otomatik gelmez. Bu durumda Render'da once PostgreSQL database olustur, sonra backend Web Service > Environment sayfasina su degiskeni ekle:
+
+```txt
+DATABASE_URL=<Render PostgreSQL Internal Database URL>
+```
+
+Render Blueprint kullanirsan bu deger `render.yaml` icindeki `fromDatabase` ayariyla otomatik baglanir.
 
 ## 5. Deploy sonrasi test
 
