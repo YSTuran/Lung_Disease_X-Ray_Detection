@@ -1,4 +1,5 @@
 from pathlib import Path
+import logging
 
 import firebase_admin
 from fastapi import Depends, HTTPException, status
@@ -17,6 +18,8 @@ from .database import (
     get_or_create_user,
     is_database_configured,
 )
+
+logger = logging.getLogger(__name__)
 
 bearer_scheme = HTTPBearer(
     auto_error=False,
@@ -66,6 +69,7 @@ def get_current_user(
         )
 
     if token is None or token.scheme.lower() != "bearer":
+        logger.warning("Firebase auth failed: missing bearer token.")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing Firebase bearer token.",
@@ -76,6 +80,11 @@ def get_current_user(
         initialize_firebase_app()
         decoded_token = firebase_auth.verify_id_token(token.credentials)
     except Exception as exc:
+        logger.warning(
+            "Firebase auth failed: invalid token. error_type=%s detail=%s",
+            type(exc).__name__,
+            str(exc),
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid Firebase token.",
@@ -85,6 +94,7 @@ def get_current_user(
     firebase_uid = decoded_token.get("uid")
 
     if not firebase_uid:
+        logger.warning("Firebase auth failed: decoded token has no uid.")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Firebase token does not include a uid.",
