@@ -1,5 +1,6 @@
 package yusufs.turan.lung_disease_detection.data.repository
 
+import kotlinx.coroutines.delay
 import yusufs.turan.lung_disease_detection.data.auth.FirebaseAuthManager
 import yusufs.turan.lung_disease_detection.data.remote.api.LungApiService
 import yusufs.turan.lung_disease_detection.data.remote.dto.AuthMeResponse
@@ -16,24 +17,42 @@ class AuthRepository(
     suspend fun signIn(email: String, password: String): Result<AuthMeResponse> {
         return runCatching {
             firebaseAuthManager.signIn(email, password)
-            apiService.getCurrentUser()
+            loadBackendUserWithRetry()
         }
     }
 
     suspend fun register(email: String, password: String): Result<AuthMeResponse> {
         return runCatching {
             firebaseAuthManager.register(email, password)
-            apiService.getCurrentUser()
+            loadBackendUserWithRetry()
         }
     }
 
     suspend fun loadBackendUser(): Result<AuthMeResponse> {
         return runCatching {
-            apiService.getCurrentUser()
+            loadBackendUserWithRetry()
         }
     }
 
     fun signOut() {
         firebaseAuthManager.signOut()
+    }
+
+    private suspend fun loadBackendUserWithRetry(): AuthMeResponse {
+        var lastError: Throwable? = null
+
+        repeat(3) { attempt ->
+            try {
+                return apiService.getCurrentUser()
+            } catch (throwable: Throwable) {
+                lastError = throwable
+
+                if (attempt < 2) {
+                    delay(3000)
+                }
+            }
+        }
+
+        throw lastError ?: IllegalStateException("Backend kullanicisi alinamadi.")
     }
 }

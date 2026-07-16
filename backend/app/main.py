@@ -8,7 +8,6 @@ from .config import (
     STORE_UPLOADED_IMAGES,
     UPLOAD_DIR,
 )
-from .model import load_model
 from .routers import auth, consents, history, model_info, prediction, profile, system
 
 
@@ -17,7 +16,6 @@ async def lifespan(app: FastAPI):
     if STORE_UPLOADED_IMAGES:
         UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-    load_model()
     yield
 
 

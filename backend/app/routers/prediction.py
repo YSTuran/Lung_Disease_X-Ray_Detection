@@ -18,7 +18,6 @@ from ..config import (
     UPLOAD_DIR,
 )
 from ..history import add_history_record
-from ..model import predict
 from ..schemas import PredictionRecord
 
 router = APIRouter(tags=["Prediction"])
@@ -82,6 +81,8 @@ async def predict_xray(
         saved_path.write_bytes(contents)
 
     try:
+        from ..model import predict
+
         started_at = perf_counter()
         result = predict(image)
         inference_time_ms = round((perf_counter() - started_at) * 1000, 2)

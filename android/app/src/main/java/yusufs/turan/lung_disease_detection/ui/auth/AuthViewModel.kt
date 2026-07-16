@@ -19,6 +19,7 @@ data class AuthUiState(
     val confirmPassword: String = "",
     val isRegisterMode: Boolean = false,
     val isLoading: Boolean = false,
+    val loadingMessage: String? = null,
     val isLoggedIn: Boolean = false,
     val backendUser: AuthMeResponse? = null,
     val errorMessage: String? = null
@@ -72,7 +73,17 @@ class AuthViewModel(
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    loadingMessage = if (state.isRegisterMode) {
+                        "Kayit yapiliyor. Render servisi uykudaysa ilk istek 1-2 dakika surebilir."
+                    } else {
+                        "Giris yapiliyor. Render servisi uykudaysa ilk istek 1-2 dakika surebilir."
+                    },
+                    errorMessage = null
+                )
+            }
 
             val result = if (state.isRegisterMode) {
                 authRepository.register(state.email.trim(), state.password)
@@ -85,6 +96,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            loadingMessage = null,
                             isLoggedIn = true,
                             backendUser = backendUser,
                             password = "",
@@ -97,6 +109,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            loadingMessage = null,
                             errorMessage = throwable.message ?: "Islem basarisiz oldu."
                         )
                     }
@@ -113,13 +126,20 @@ class AuthViewModel(
 
     private fun loadBackendUser() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    loadingMessage = "Backend kullanicisi kontrol ediliyor. Render servisi uykudaysa bekleyebilirsin.",
+                    errorMessage = null
+                )
+            }
 
             authRepository.loadBackendUser()
                 .onSuccess { backendUser ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            loadingMessage = null,
                             isLoggedIn = true,
                             backendUser = backendUser
                         )
@@ -129,6 +149,7 @@ class AuthViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            loadingMessage = null,
                             isLoggedIn = true,
                             errorMessage = throwable.message ?: "Backend kullanicisi alinamadi."
                         )

@@ -100,6 +100,16 @@ fun AuthScreen(
                 )
             }
 
+            if (state.isLoading && state.loadingMessage != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = state.loadingMessage,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(

@@ -1,6 +1,5 @@
 from fastapi import APIRouter
 
-from ..model import get_model_info, load_model
 from ..schemas import ModelInfoResponse
 
 router = APIRouter(tags=["Model"])
@@ -12,5 +11,6 @@ router = APIRouter(tags=["Model"])
     summary="Yuklu model hakkinda teknik bilgi dondurur.",
 )
 def model_info():
-    load_model()
+    from ..model import get_model_info
+
     return get_model_info()

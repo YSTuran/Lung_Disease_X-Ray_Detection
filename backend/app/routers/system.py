@@ -1,7 +1,6 @@
 from fastapi import APIRouter
 
 from ..database import ping_database
-from ..model import load_model
 from ..schemas import HealthResponse, MessageResponse
 
 router = APIRouter(tags=["System"])
@@ -19,13 +18,11 @@ def root():
 @router.get(
     "/health",
     response_model=HealthResponse,
-    summary="Model ve veritabani saglik durumunu kontrol eder.",
+    summary="API ve veritabani saglik durumunu kontrol eder.",
 )
 def health():
-    load_model()
-
     return {
         "status": "ok",
-        "model_loaded": True,
+        "model_loaded": False,
         "database": ping_database(),
     }
