@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import logging
 
 import firebase_admin
@@ -10,6 +11,7 @@ from firebase_admin import credentials
 from .config import (
     BASE_DIR,
     FIREBASE_AUTH_REQUIRED,
+    FIREBASE_CREDENTIALS_JSON,
     FIREBASE_CREDENTIALS_PATH,
     FIREBASE_PROJECT_ID,
 )
@@ -42,18 +44,50 @@ def initialize_firebase_app():
         options["projectId"] = FIREBASE_PROJECT_ID
 
     if FIREBASE_CREDENTIALS_PATH:
-        credentials_path = Path(FIREBASE_CREDENTIALS_PATH)
+        credentials_paths = _get_firebase_credentials_path_candidates()
 
-        if not credentials_path.is_absolute():
-            credentials_path = BASE_DIR / credentials_path
+        for credentials_path in credentials_paths:
+            if credentials_path.exists():
+                firebase_admin.initialize_app(
+                    credentials.Certificate(str(credentials_path)),
+                    options,
+                )
+                return
 
-        if not credentials_path.exists():
-            raise RuntimeError(f"Firebase credentials file not found: {credentials_path}")
+        if FIREBASE_CREDENTIALS_JSON:
+            firebase_admin.initialize_app(
+                credentials.Certificate(json.loads(FIREBASE_CREDENTIALS_JSON)),
+                options,
+            )
+            return
 
-        firebase_admin.initialize_app(credentials.Certificate(str(credentials_path)), options)
+        searched_paths = ", ".join(str(path) for path in credentials_paths)
+        raise RuntimeError(f"Firebase credentials file not found. searched_paths={searched_paths}")
+
+    if FIREBASE_CREDENTIALS_JSON:
+        firebase_admin.initialize_app(
+            credentials.Certificate(json.loads(FIREBASE_CREDENTIALS_JSON)),
+            options,
+        )
         return
 
     firebase_admin.initialize_app(options=options or None)
+
+
+def _get_firebase_credentials_path_candidates() -> list[Path]:
+    configured_path = Path(FIREBASE_CREDENTIALS_PATH)
+    candidates: list[Path] = []
+
+    if configured_path.is_absolute():
+        candidates.append(configured_path)
+        candidates.append(BASE_DIR / configured_path.name)
+        candidates.append(Path.cwd() / configured_path.name)
+    else:
+        candidates.append(BASE_DIR / configured_path)
+        candidates.append(Path.cwd() / configured_path)
+        candidates.append(Path("/etc/secrets") / configured_path.name)
+
+    return list(dict.fromkeys(candidates))
 
 
 def get_current_user(
