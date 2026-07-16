@@ -28,7 +28,7 @@ backend/scripts/render_start.sh
 - Python surumunu `3.11.11` yapar.
 - PostgreSQL database olusturur.
 - `DATABASE_URL` degerini Render Postgres internal connection string'den alir.
-- Deploy oncesinde `alembic upgrade head` calistirir.
+- Free plan uyumlu olmasi icin servis baslarken `alembic upgrade head` calistirir.
 - Ardindan FastAPI uygulamasini `$PORT` uzerinden baslatir.
 
 ## 3. Firebase service account secret file
@@ -65,6 +65,8 @@ FIREBASE_WEB_API_KEY
 ```
 
 `DATABASE_URL` Render Postgres'ten otomatik gelir.
+
+`RUN_MIGRATIONS=true` ise backend acilirken Alembic migration calisir. Render free plan `preDeployCommand` desteklemedigi icin migration start script icinde yapilir. Alembic zaten yalnizca uygulanmamis migration'lari calistirir.
 
 Manuel Web Service olusturduysan `DATABASE_URL` otomatik gelmez. Bu durumda Render'da once PostgreSQL database olustur, sonra backend Web Service > Environment sayfasina su degiskeni ekle:
 
