@@ -28,7 +28,7 @@ services:
         sync: false
 
 databases:
-  - name: lung-xray-db
+  - name: Lung_Disease_Detection
     region: frankfurt
     plan: free
     postgresMajorVersion: "17"
