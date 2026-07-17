@@ -1,14 +1,20 @@
+import threading
+
 import torch
 import torch.nn as nn
 
 from PIL import Image
 from torchvision.models import densenet121
 
-from .config import CLASS_NAMES, INPUT_SIZE, MODEL_NAME, MODEL_PATH, MODEL_VERSION
+from .config import CLASS_NAMES, INPUT_SIZE, MODEL_NAME, MODEL_PATH, MODEL_VERSION, TORCH_NUM_THREADS
 from .image_utils import preprocess_image
+
+if TORCH_NUM_THREADS > 0:
+    torch.set_num_threads(TORCH_NUM_THREADS)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 _model = None
+_model_lock = threading.Lock()
 
 
 def build_model():
@@ -30,28 +36,32 @@ def load_model():
     if _model is not None:
         return _model
 
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
+    with _model_lock:
+        if _model is not None:
+            return _model
 
-    checkpoint = torch.load(MODEL_PATH, map_location=device)
+        if not MODEL_PATH.exists():
+            raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
 
-    if isinstance(checkpoint, nn.Module):
-        model = checkpoint
-    else:
-        model = build_model()
+        checkpoint = torch.load(MODEL_PATH, map_location=device)
 
-        if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
-            checkpoint = checkpoint["model_state_dict"]
-        elif isinstance(checkpoint, dict) and "state_dict" in checkpoint:
-            checkpoint = checkpoint["state_dict"]
+        if isinstance(checkpoint, nn.Module):
+            model = checkpoint
+        else:
+            model = build_model()
 
-        model.load_state_dict(checkpoint)
+            if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
+                checkpoint = checkpoint["model_state_dict"]
+            elif isinstance(checkpoint, dict) and "state_dict" in checkpoint:
+                checkpoint = checkpoint["state_dict"]
 
-    model.to(device)
-    model.eval()
+            model.load_state_dict(checkpoint)
 
-    _model = model
-    return _model
+        model.to(device)
+        model.eval()
+
+        _model = model
+        return _model
 
 
 def predict(image: Image.Image):

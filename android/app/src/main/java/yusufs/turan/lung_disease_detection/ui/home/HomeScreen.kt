@@ -22,6 +22,7 @@ import yusufs.turan.lung_disease_detection.ui.auth.AuthUiState
 @Composable
 fun HomeScreen(
     state: AuthUiState,
+    onAnalyzeClick: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -66,9 +67,9 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = {},
+                onClick = onAnalyzeClick,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = false
+                enabled = true
             ) {
                 Text("Rontgen Analizine Gec")
             }

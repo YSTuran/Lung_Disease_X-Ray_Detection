@@ -21,6 +21,12 @@ TLS_KEY_PATH = CERT_DIR / "key.pem"
 
 STORE_UPLOADED_IMAGES = False
 MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
+MODEL_PRELOAD_ON_STARTUP = os.getenv("MODEL_PRELOAD_ON_STARTUP", "false").lower() in {
+    "1",
+    "true",
+    "yes",
+}
+TORCH_NUM_THREADS = int(os.getenv("TORCH_NUM_THREADS", "1"))
 
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DATABASE_CONNECT_TIMEOUT = int(os.getenv("DATABASE_CONNECT_TIMEOUT", "5"))

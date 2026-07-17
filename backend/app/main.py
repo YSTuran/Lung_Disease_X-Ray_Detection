@@ -1,14 +1,34 @@
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import (
     CORS_ALLOWED_ORIGINS,
+    MODEL_PRELOAD_ON_STARTUP,
     STORE_UPLOADED_IMAGES,
     UPLOAD_DIR,
 )
 from .routers import auth, consents, history, model_info, prediction, profile, system
+
+logger = logging.getLogger(__name__)
+
+
+def _load_model_for_warmup():
+    from .model import load_model
+
+    load_model()
+
+
+async def _warm_up_model():
+    try:
+        await run_in_threadpool(_load_model_for_warmup)
+        logger.info("Model warm-up completed.")
+    except Exception:
+        logger.exception("Model warm-up failed.")
 
 
 @asynccontextmanager
@@ -16,7 +36,15 @@ async def lifespan(app: FastAPI):
     if STORE_UPLOADED_IMAGES:
         UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
+    warmup_task = None
+
+    if MODEL_PRELOAD_ON_STARTUP:
+        warmup_task = asyncio.create_task(_warm_up_model())
+
     yield
+
+    if warmup_task is not None and not warmup_task.done():
+        warmup_task.cancel()
 
 
 app = FastAPI(

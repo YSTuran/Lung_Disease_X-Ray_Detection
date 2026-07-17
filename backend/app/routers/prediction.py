@@ -5,6 +5,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from PIL import Image, UnidentifiedImageError
 
 from ..auth import get_current_user
@@ -36,6 +37,12 @@ def calculate_risk_level(prediction: str, confidence: float) -> str:
         return "medium"
 
     return "low"
+
+
+def run_model_prediction(image: Image.Image):
+    from ..model import predict
+
+    return predict(image)
 
 
 @router.post(
@@ -81,10 +88,8 @@ async def predict_xray(
         saved_path.write_bytes(contents)
 
     try:
-        from ..model import predict
-
         started_at = perf_counter()
-        result = predict(image)
+        result = await run_in_threadpool(run_model_prediction, image)
         inference_time_ms = round((perf_counter() - started_at) * 1000, 2)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Prediction failed: {exc}") from exc
@@ -113,4 +118,4 @@ async def predict_xray(
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    return add_history_record(record, current_user)
+    return await run_in_threadpool(add_history_record, record, current_user)
