@@ -1,0 +1,165 @@
+package yusufs.turan.lung_disease_detection.ui.profile
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+@Composable
+fun ProfileScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    profileViewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)
+) {
+    val state by profileViewModel.uiState.collectAsState()
+    val isBusy = state.isLoading || state.isSaving
+
+    Surface(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.Start
+        ) {
+            Text(
+                text = "Profil",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            if (state.isLoading) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Profil yukleniyor.")
+            } else {
+                Text(
+                    text = "Hesap Bilgileri",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text("Rol: ${state.profile?.role ?: "-"}")
+                Text("Gizlilik modu: ${state.profile?.privacy_mode ?: "-"}")
+                Text("Son guncelleme: ${state.profile?.updated_at ?: "-"}")
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                OutlinedTextField(
+                    value = state.displayName,
+                    onValueChange = profileViewModel::onDisplayNameChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Gorunen Ad") },
+                    singleLine = true,
+                    enabled = !isBusy,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = state.institution,
+                    onValueChange = profileViewModel::onInstitutionChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Kurum") },
+                    singleLine = true,
+                    enabled = !isBusy,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = state.title,
+                    onValueChange = profileViewModel::onTitleChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Unvan") },
+                    singleLine = true,
+                    enabled = !isBusy,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                )
+            }
+
+            val errorMessage = state.errorMessage
+            if (errorMessage != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = errorMessage,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            val infoMessage = state.infoMessage
+            if (infoMessage != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = infoMessage,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = profileViewModel::saveProfile,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isBusy && state.profile != null
+            ) {
+                if (state.isSaving) {
+                    CircularProgressIndicator()
+                } else {
+                    Text("Profili Kaydet")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = profileViewModel::loadProfile,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isBusy
+            ) {
+                Text("Yenile")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isBusy
+            ) {
+                Text("Ana Sayfaya Don")
+            }
+        }
+    }
+}

@@ -23,6 +23,8 @@ import yusufs.turan.lung_disease_detection.ui.auth.AuthUiState
 fun HomeScreen(
     state: AuthUiState,
     onAnalyzeClick: () -> Unit,
+    onHistoryClick: () -> Unit,
+    onProfileClick: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -72,6 +74,24 @@ fun HomeScreen(
                 enabled = true
             ) {
                 Text("Rontgen Analizine Gec")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onHistoryClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Analiz Gecmisi")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onProfileClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Profil")
             }
 
             Spacer(modifier = Modifier.height(12.dp))

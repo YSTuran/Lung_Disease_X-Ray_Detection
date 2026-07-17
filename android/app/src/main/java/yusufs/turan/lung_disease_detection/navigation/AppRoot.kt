@@ -12,8 +12,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import yusufs.turan.lung_disease_detection.ui.auth.AuthScreen
 import yusufs.turan.lung_disease_detection.ui.auth.AuthViewModel
 import yusufs.turan.lung_disease_detection.ui.consent.ConsentScreen
+import yusufs.turan.lung_disease_detection.ui.history.HistoryScreen
 import yusufs.turan.lung_disease_detection.ui.home.HomeScreen
 import yusufs.turan.lung_disease_detection.ui.prediction.PredictionScreen
+import yusufs.turan.lung_disease_detection.ui.profile.ProfileScreen
+
+private enum class HomeDestination {
+    HOME,
+    PREDICTION,
+    HISTORY,
+    PROFILE
+}
 
 @Composable
 fun AppRoot(
@@ -21,35 +30,52 @@ fun AppRoot(
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
 ) {
     val state by authViewModel.uiState.collectAsState()
-    var showPrediction by rememberSaveable { mutableStateOf(false) }
+    var currentDestinationName by rememberSaveable { mutableStateOf(HomeDestination.HOME.name) }
+    val currentDestination = runCatching {
+        HomeDestination.valueOf(currentDestinationName)
+    }.getOrDefault(HomeDestination.HOME)
 
     LaunchedEffect(state.isLoggedIn, state.hasRequiredConsent) {
         if (!state.isLoggedIn || !state.hasRequiredConsent) {
-            showPrediction = false
+            currentDestinationName = HomeDestination.HOME.name
         }
     }
 
-    if (state.isLoggedIn && state.hasRequiredConsent && showPrediction) {
-        PredictionScreen(
-            onBack = { showPrediction = false },
-            modifier = modifier
-        )
-    } else if (state.isLoggedIn && state.hasRequiredConsent) {
-        HomeScreen(
-            state = state,
-            onAnalyzeClick = { showPrediction = true },
-            onSignOut = {
-                showPrediction = false
-                authViewModel.signOut()
-            },
-            modifier = modifier
-        )
+    if (state.isLoggedIn && state.hasRequiredConsent) {
+        when (currentDestination) {
+            HomeDestination.PREDICTION -> PredictionScreen(
+                onBack = { currentDestinationName = HomeDestination.HOME.name },
+                modifier = modifier
+            )
+
+            HomeDestination.HISTORY -> HistoryScreen(
+                onBack = { currentDestinationName = HomeDestination.HOME.name },
+                modifier = modifier
+            )
+
+            HomeDestination.PROFILE -> ProfileScreen(
+                onBack = { currentDestinationName = HomeDestination.HOME.name },
+                modifier = modifier
+            )
+
+            HomeDestination.HOME -> HomeScreen(
+                state = state,
+                onAnalyzeClick = { currentDestinationName = HomeDestination.PREDICTION.name },
+                onHistoryClick = { currentDestinationName = HomeDestination.HISTORY.name },
+                onProfileClick = { currentDestinationName = HomeDestination.PROFILE.name },
+                onSignOut = {
+                    currentDestinationName = HomeDestination.HOME.name
+                    authViewModel.signOut()
+                },
+                modifier = modifier
+            )
+        }
     } else if (state.isLoggedIn) {
         ConsentScreen(
             state = state,
             onAccept = authViewModel::acceptRequiredConsent,
             onSignOut = {
-                showPrediction = false
+                currentDestinationName = HomeDestination.HOME.name
                 authViewModel.signOut()
             },
             modifier = modifier
