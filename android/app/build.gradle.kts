@@ -6,7 +6,7 @@ plugins {
 }
 
 val backendBaseUrl = providers.gradleProperty("BACKEND_BASE_URL")
-    .orElse("https://10.0.2.2:8443/")
+    .orElse("https://lung-xray-api.onrender.com/")
     .get()
 
 android {

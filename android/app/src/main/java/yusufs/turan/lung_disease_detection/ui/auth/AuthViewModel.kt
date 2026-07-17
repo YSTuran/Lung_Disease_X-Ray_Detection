@@ -12,6 +12,7 @@ import yusufs.turan.lung_disease_detection.core.network.RetrofitClient
 import yusufs.turan.lung_disease_detection.data.auth.FirebaseAuthManager
 import yusufs.turan.lung_disease_detection.data.remote.dto.AuthMeResponse
 import yusufs.turan.lung_disease_detection.data.repository.AuthRepository
+import yusufs.turan.lung_disease_detection.data.repository.ConsentRepository
 
 data class AuthUiState(
     val email: String = "",
@@ -21,6 +22,7 @@ data class AuthUiState(
     val isLoading: Boolean = false,
     val loadingMessage: String? = null,
     val isLoggedIn: Boolean = false,
+    val hasRequiredConsent: Boolean = false,
     val backendUser: AuthMeResponse? = null,
     val errorMessage: String? = null
 )
@@ -29,14 +31,23 @@ class AuthViewModel(
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
+    private val hasExistingUser = authRepository.hasLoggedInUser()
+
     private val _uiState = MutableStateFlow(
-        AuthUiState(isLoggedIn = authRepository.hasLoggedInUser())
+        AuthUiState(
+            isLoading = hasExistingUser,
+            loadingMessage = if (hasExistingUser) {
+                "Oturum kontrol ediliyor. Render servisi uykudaysa bekleyebilirsin."
+            } else {
+                null
+            }
+        )
     )
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     init {
-        if (authRepository.hasLoggedInUser()) {
-            loadBackendUser()
+        if (hasExistingUser) {
+            loadBackendSession()
         }
     }
 
@@ -92,13 +103,14 @@ class AuthViewModel(
             }
 
             result
-                .onSuccess { backendUser ->
+                .onSuccess { session ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
                             isLoggedIn = true,
-                            backendUser = backendUser,
+                            hasRequiredConsent = session.hasRequiredConsent,
+                            backendUser = session.backendUser,
                             password = "",
                             confirmPassword = "",
                             errorMessage = null
@@ -117,6 +129,39 @@ class AuthViewModel(
         }
     }
 
+    fun acceptRequiredConsent() {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    loadingMessage = "KVKK onayi kaydediliyor.",
+                    errorMessage = null
+                )
+            }
+
+            authRepository.acceptRequiredConsent()
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            loadingMessage = null,
+                            hasRequiredConsent = true,
+                            errorMessage = null
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            loadingMessage = null,
+                            errorMessage = throwable.message ?: "KVKK onayi kaydedilemedi."
+                        )
+                    }
+                }
+        }
+    }
+
     fun signOut() {
         authRepository.signOut()
         _uiState.update {
@@ -124,7 +169,7 @@ class AuthViewModel(
         }
     }
 
-    private fun loadBackendUser() {
+    private fun loadBackendSession() {
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -134,14 +179,15 @@ class AuthViewModel(
                 )
             }
 
-            authRepository.loadBackendUser()
-                .onSuccess { backendUser ->
+            authRepository.loadBackendSession()
+                .onSuccess { session ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
                             isLoggedIn = true,
-                            backendUser = backendUser
+                            hasRequiredConsent = session.hasRequiredConsent,
+                            backendUser = session.backendUser
                         )
                     }
                 }
@@ -150,7 +196,9 @@ class AuthViewModel(
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
-                            isLoggedIn = true,
+                            isLoggedIn = false,
+                            hasRequiredConsent = false,
+                            backendUser = null,
                             errorMessage = throwable.message ?: "Backend kullanicisi alinamadi."
                         )
                     }
@@ -178,9 +226,12 @@ class AuthViewModel(
         val Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                val apiService = RetrofitClient.api
+                val consentRepository = ConsentRepository(apiService)
                 val repository = AuthRepository(
                     firebaseAuthManager = FirebaseAuthManager(),
-                    apiService = RetrofitClient.api
+                    apiService = apiService,
+                    consentRepository = consentRepository
                 )
 
                 return AuthViewModel(repository) as T

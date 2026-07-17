@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import yusufs.turan.lung_disease_detection.ui.auth.AuthScreen
 import yusufs.turan.lung_disease_detection.ui.auth.AuthViewModel
+import yusufs.turan.lung_disease_detection.ui.consent.ConsentScreen
 import yusufs.turan.lung_disease_detection.ui.home.HomeScreen
 
 @Composable
@@ -16,9 +17,16 @@ fun AppRoot(
 ) {
     val state by authViewModel.uiState.collectAsState()
 
-    if (state.isLoggedIn) {
+    if (state.isLoggedIn && state.hasRequiredConsent) {
         HomeScreen(
             state = state,
+            onSignOut = authViewModel::signOut,
+            modifier = modifier
+        )
+    } else if (state.isLoggedIn) {
+        ConsentScreen(
+            state = state,
+            onAccept = authViewModel::acceptRequiredConsent,
             onSignOut = authViewModel::signOut,
             modifier = modifier
         )
