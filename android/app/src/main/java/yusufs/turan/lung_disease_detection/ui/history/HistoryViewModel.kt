@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import yusufs.turan.lung_disease_detection.core.network.RetrofitClient
+import yusufs.turan.lung_disease_detection.core.network.toUserFriendlyMessage
 import yusufs.turan.lung_disease_detection.data.remote.dto.PredictionRecordResponse
 import yusufs.turan.lung_disease_detection.data.repository.HistoryRepository
 
@@ -56,7 +57,7 @@ class HistoryViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Gecmis kayitlari alinamadi."
+                            errorMessage = throwable.toUserFriendlyMessage("Gecmis kayitlari alinamadi.")
                         )
                     }
                 }
@@ -88,7 +89,7 @@ class HistoryViewModel(
                     _uiState.update {
                         it.copy(
                             deletingId = null,
-                            errorMessage = throwable.message ?: "Kayit silinemedi."
+                            errorMessage = throwable.toUserFriendlyMessage("Kayit silinemedi.")
                         )
                     }
                 }
@@ -119,7 +120,7 @@ class HistoryViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Gecmis silinemedi."
+                            errorMessage = throwable.toUserFriendlyMessage("Gecmis silinemedi.")
                         )
                     }
                 }

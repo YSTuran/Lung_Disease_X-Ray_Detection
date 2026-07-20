@@ -27,11 +27,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import yusufs.turan.lung_disease_detection.data.remote.dto.PredictionRecordResponse
-import java.util.Locale
+import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
+import yusufs.turan.lung_disease_detection.ui.prediction.formatPredictionPercent
 
 @Composable
 fun HistoryScreen(
     onBack: () -> Unit,
+    onOpenDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
     historyViewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory)
 ) {
@@ -44,6 +46,12 @@ fun HistoryScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.Start
         ) {
+            TopNavigationButton(
+                text = "Ana Menuye Don",
+                onClick = onBack,
+                enabled = state.deletingId == null
+            )
+
             Text(
                 text = "Analiz Gecmisi",
                 style = MaterialTheme.typography.headlineMedium,
@@ -128,6 +136,7 @@ fun HistoryScreen(
                         HistoryRecordCard(
                             record = record,
                             isDeleting = state.deletingId == record.id,
+                            onOpenDetail = { onOpenDetail(record.id) },
                             onDelete = { historyViewModel.deleteRecord(record.id) }
                         )
                     }
@@ -135,14 +144,6 @@ fun HistoryScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = state.deletingId == null
-            ) {
-                Text("Ana Sayfaya Don")
-            }
         }
     }
 }
@@ -151,11 +152,13 @@ fun HistoryScreen(
 private fun HistoryRecordCard(
     record: PredictionRecordResponse,
     isDeleting: Boolean,
+    onOpenDetail: () -> Unit,
     onDelete: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(8.dp),
+        onClick = onOpenDetail
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -166,7 +169,7 @@ private fun HistoryRecordCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            HistoryLine("Guven", formatPercent(record.confidence))
+            HistoryLine("Guven", formatPredictionPercent(record.confidence))
             HistoryLine("Risk", record.risk_level ?: "-")
             HistoryLine("Model", "${record.model_name} ${record.model_version}")
             HistoryLine("Tarih", record.created_at)
@@ -182,6 +185,15 @@ private fun HistoryRecordCard(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "Detaylari gormek icin karta dokun.",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             OutlinedButton(
                 onClick = onDelete,
@@ -200,10 +212,7 @@ private fun HistoryRecordCard(
 
 @Composable
 private fun HistoryLine(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
@@ -214,8 +223,4 @@ private fun HistoryLine(label: String, value: String) {
             style = MaterialTheme.typography.bodyMedium
         )
     }
-}
-
-private fun formatPercent(value: Double): String {
-    return String.format(Locale.US, "%.1f%%", value * 100)
 }

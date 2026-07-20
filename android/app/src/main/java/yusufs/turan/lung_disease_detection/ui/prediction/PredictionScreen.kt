@@ -42,12 +42,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import yusufs.turan.lung_disease_detection.data.remote.dto.PredictionRecordResponse
-import java.util.Locale
+import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
 
 @Composable
 fun PredictionScreen(
     onBack: () -> Unit,
+    onOpenResultDetail: () -> Unit,
     modifier: Modifier = Modifier,
     predictionViewModel: PredictionViewModel = viewModel(factory = PredictionViewModel.Factory)
 ) {
@@ -66,6 +66,12 @@ fun PredictionScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
+            TopNavigationButton(
+                text = "Ana Menuye Don",
+                onClick = onBack,
+                enabled = !state.isUploading
+            )
+
             Text(
                 text = "Rontgen Analizi",
                 style = MaterialTheme.typography.headlineMedium,
@@ -153,18 +159,13 @@ fun PredictionScreen(
             val result = state.result
             if (result != null) {
                 Spacer(modifier = Modifier.height(20.dp))
-                PredictionResult(result = result)
+                PredictionResultSummaryCard(
+                    result = result,
+                    onOpenDetail = onOpenResultDetail
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
-
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isUploading
-            ) {
-                Text("Ana Sayfaya Don")
-            }
         }
     }
 }
@@ -224,68 +225,4 @@ private fun SelectedImagePreview(state: PredictionUiState) {
             }
         }
     }
-}
-
-@Composable
-private fun PredictionResult(result: PredictionRecordResponse) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Analiz Sonucu",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            ResultLine("Tahmin", result.prediction)
-            ResultLine("Guven", formatPercent(result.confidence))
-            ResultLine("Risk", result.risk_level ?: "-")
-            ResultLine("Model", "${result.model_name} ${result.model_version}")
-            ResultLine("Islem suresi", "${result.inference_time_ms ?: "-"} ms")
-
-            if (result.warning != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = result.warning,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "Bu sonuc tibbi tani yerine gecmez. Kesin degerlendirme icin uzman hekime basvurulmalidir.",
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-    }
-}
-
-@Composable
-private fun ResultLine(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium
-        )
-    }
-}
-
-private fun formatPercent(value: Double): String {
-    return String.format(Locale.US, "%.1f%%", value * 100)
 }

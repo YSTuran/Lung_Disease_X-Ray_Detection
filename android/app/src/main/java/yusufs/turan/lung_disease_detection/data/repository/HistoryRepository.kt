@@ -14,6 +14,12 @@ class HistoryRepository(
         }
     }
 
+    suspend fun getHistoryDetail(predictionId: String): Result<PredictionRecordResponse> {
+        return runCatching {
+            apiService.getHistoryDetail(predictionId)
+        }
+    }
+
     suspend fun deleteHistory(predictionId: String): Result<DeleteHistoryResponse> {
         return runCatching {
             apiService.deleteHistory(predictionId)

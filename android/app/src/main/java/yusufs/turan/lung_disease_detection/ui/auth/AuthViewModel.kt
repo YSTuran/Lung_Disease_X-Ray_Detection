@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import yusufs.turan.lung_disease_detection.core.network.toUserFriendlyMessage
 import yusufs.turan.lung_disease_detection.core.network.RetrofitClient
 import yusufs.turan.lung_disease_detection.data.auth.FirebaseAuthManager
 import yusufs.turan.lung_disease_detection.data.remote.dto.AuthMeResponse
@@ -122,7 +123,7 @@ class AuthViewModel(
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
-                            errorMessage = throwable.message ?: "Islem basarisiz oldu."
+                            errorMessage = throwable.toUserFriendlyMessage("Islem basarisiz oldu.")
                         )
                     }
                 }
@@ -155,7 +156,7 @@ class AuthViewModel(
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
-                            errorMessage = throwable.message ?: "KVKK onayi kaydedilemedi."
+                            errorMessage = throwable.toUserFriendlyMessage("KVKK onayi kaydedilemedi.")
                         )
                     }
                 }
@@ -199,7 +200,7 @@ class AuthViewModel(
                             isLoggedIn = false,
                             hasRequiredConsent = false,
                             backendUser = null,
-                            errorMessage = throwable.message ?: "Backend kullanicisi alinamadi."
+                            errorMessage = throwable.toUserFriendlyMessage("Backend kullanicisi alinamadi.")
                         )
                     }
                 }

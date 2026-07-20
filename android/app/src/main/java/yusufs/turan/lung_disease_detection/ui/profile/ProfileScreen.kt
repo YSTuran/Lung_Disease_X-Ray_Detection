@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
 
 @Composable
 fun ProfileScreen(
@@ -45,6 +46,12 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.Start
         ) {
+            TopNavigationButton(
+                text = "Ayarlara Don",
+                onClick = onBack,
+                enabled = !isBusy
+            )
+
             Text(
                 text = "Profil",
                 style = MaterialTheme.typography.headlineMedium,
@@ -152,14 +159,6 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isBusy
-            ) {
-                Text("Ana Sayfaya Don")
-            }
         }
     }
 }

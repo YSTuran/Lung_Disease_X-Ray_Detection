@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import yusufs.turan.lung_disease_detection.core.network.RetrofitClient
+import yusufs.turan.lung_disease_detection.core.network.toUserFriendlyMessage
 import yusufs.turan.lung_disease_detection.data.remote.dto.PredictionRecordResponse
 import yusufs.turan.lung_disease_detection.data.repository.PredictionRepository
 
@@ -79,7 +80,7 @@ class PredictionViewModel(
                     _uiState.update {
                         it.copy(
                             isUploading = false,
-                            errorMessage = throwable.message ?: "Analiz islemi basarisiz oldu."
+                            errorMessage = throwable.toUserFriendlyMessage("Analiz islemi basarisiz oldu.")
                         )
                     }
                 }

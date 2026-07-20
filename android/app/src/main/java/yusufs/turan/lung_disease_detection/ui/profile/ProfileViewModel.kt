@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import yusufs.turan.lung_disease_detection.core.network.RetrofitClient
+import yusufs.turan.lung_disease_detection.core.network.toUserFriendlyMessage
 import yusufs.turan.lung_disease_detection.data.remote.dto.ProfileResponse
 import yusufs.turan.lung_disease_detection.data.repository.ProfileRepository
 
@@ -73,7 +74,7 @@ class ProfileViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Profil bilgileri alinamadi."
+                            errorMessage = throwable.toUserFriendlyMessage("Profil bilgileri alinamadi.")
                         )
                     }
                 }
@@ -113,7 +114,7 @@ class ProfileViewModel(
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = throwable.message ?: "Profil guncellenemedi."
+                            errorMessage = throwable.toUserFriendlyMessage("Profil guncellenemedi.")
                         )
                     }
                 }
