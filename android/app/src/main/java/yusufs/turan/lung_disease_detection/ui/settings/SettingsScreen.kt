@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
+import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 
 @Composable
 fun SettingsScreen(
@@ -44,16 +44,10 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp)
         ) {
-            TopNavigationButton(
-                text = "Ana Menuye Don",
-                onClick = onBack,
+            ScreenTopBar(
+                title = "Ayarlar",
+                onBack = onBack,
                 enabled = !state.isLoading
-            )
-
-            Text(
-                text = "Ayarlar",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
             )
 
             Spacer(modifier = Modifier.height(16.dp))

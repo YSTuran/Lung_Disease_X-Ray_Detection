@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -42,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
+import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 
 @Composable
 fun PredictionScreen(
@@ -66,23 +67,15 @@ fun PredictionScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
-            TopNavigationButton(
-                text = "Ana Menuye Don",
-                onClick = onBack,
+            ScreenTopBar(
+                title = "Rontgen Analizi",
+                onBack = onBack,
                 enabled = !state.isUploading
             )
 
-            Text(
-                text = "Rontgen Analizi",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Tek bir rontgen goruntusu sec ve modeli calistir. Goruntu uygulamada kalici olarak saklanmaz.",
-                style = MaterialTheme.typography.bodyMedium
+            InfoCard(
+                title = "Goruntu yukle",
+                description = "Tek bir rontgen goruntusu sec ve modeli calistir. Goruntu uygulamada kalici olarak saklanmaz."
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -149,10 +142,10 @@ fun PredictionScreen(
             if (state.isUploading) {
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text(
-                    text = "Analiz yapiliyor. Render servisi uykudaysa ilk istek biraz surebilir.",
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
+                InfoCard(
+                    title = "Analiz yapiliyor",
+                    description = "Render servisi uykudaysa ilk istek biraz surebilir.",
+                    emphasized = true
                 )
             }
 
@@ -166,6 +159,40 @@ fun PredictionScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun InfoCard(
+    title: String,
+    description: String,
+    emphasized: Boolean = false
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (emphasized) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

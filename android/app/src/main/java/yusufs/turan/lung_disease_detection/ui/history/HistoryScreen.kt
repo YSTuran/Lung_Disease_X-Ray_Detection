@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import yusufs.turan.lung_disease_detection.data.remote.dto.PredictionRecordResponse
-import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
+import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 import yusufs.turan.lung_disease_detection.ui.prediction.formatPredictionPercent
 
 @Composable
@@ -46,24 +46,13 @@ fun HistoryScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            TopNavigationButton(
-                text = "Ana Menuye Don",
-                onClick = onBack,
+            ScreenTopBar(
+                title = "Analiz Gecmisi",
+                onBack = onBack,
                 enabled = state.deletingId == null
             )
 
-            Text(
-                text = "Analiz Gecmisi",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Rontgen goruntuleri saklanmaz; burada yalnizca tahmin sonuclari tutulur.",
-                style = MaterialTheme.typography.bodyMedium
-            )
+            HistoryInfoCard()
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -144,6 +133,32 @@ fun HistoryScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun HistoryInfoCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Kayitlar",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Rontgen goruntuleri saklanmaz; burada yalnizca tahmin sonuclari tutulur.",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

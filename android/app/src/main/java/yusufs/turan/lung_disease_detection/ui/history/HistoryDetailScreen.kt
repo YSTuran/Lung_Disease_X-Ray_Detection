@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
+import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 import yusufs.turan.lung_disease_detection.ui.prediction.PredictionResultContent
 
 @Composable
@@ -42,15 +42,9 @@ fun HistoryDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp)
         ) {
-            TopNavigationButton(
-                text = "Gecmise Don",
-                onClick = onBack
-            )
-
-            Text(
-                text = "Gecmis Detayi",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+            ScreenTopBar(
+                title = "Gecmis Detayi",
+                onBack = onBack
             )
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -14,10 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import yusufs.turan.lung_disease_detection.ui.common.TopNavigationButton
+import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 
 @Composable
 fun PredictionResultScreen(
@@ -35,15 +34,9 @@ fun PredictionResultScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp)
         ) {
-            TopNavigationButton(
-                text = "Analiz Ekranina Don",
-                onClick = onBack
-            )
-
-            Text(
-                text = "Sonuc Detayi",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+            ScreenTopBar(
+                title = "Sonuc Detayi",
+                onBack = onBack
             )
 
             Spacer(modifier = Modifier.height(16.dp))
