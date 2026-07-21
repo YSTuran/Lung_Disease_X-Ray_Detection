@@ -11,27 +11,51 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = if (BuildConfig.DEBUG) {
-            HttpLoggingInterceptor.Level.BASIC
-        } else {
-            HttpLoggingInterceptor.Level.NONE
+    val publicApi: LungApiService by lazy {
+        createApi(createPublicOkHttpClient())
+    }
+
+    val api: LungApiService by lazy {
+        createApi(createAuthenticatedOkHttpClient())
+    }
+
+    private fun createPublicOkHttpClient(): OkHttpClient {
+        return baseOkHttpBuilder()
+            .addInterceptor(createLoggingInterceptor())
+            .build()
+    }
+
+    private fun createAuthenticatedOkHttpClient(): OkHttpClient {
+        return baseOkHttpBuilder()
+            .addInterceptor(AuthInterceptor())
+            .addInterceptor(createLoggingInterceptor())
+            .build()
+    }
+
+    private fun baseOkHttpBuilder(): OkHttpClient.Builder {
+        return OkHttpClient.Builder()
+            .connectTimeout(180, TimeUnit.SECONDS)
+            .readTimeout(180, TimeUnit.SECONDS)
+            .writeTimeout(180, TimeUnit.SECONDS)
+            .callTimeout(180, TimeUnit.SECONDS)
+    }
+
+    private fun createLoggingInterceptor(): HttpLoggingInterceptor {
+        return HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BASIC
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
         }
     }
 
-    private val okHttpClient = OkHttpClient.Builder()
-        .connectTimeout(180, TimeUnit.SECONDS)
-        .readTimeout(180, TimeUnit.SECONDS)
-        .writeTimeout(180, TimeUnit.SECONDS)
-        .callTimeout(180, TimeUnit.SECONDS)
-        .addInterceptor(AuthInterceptor())
-        .addInterceptor(loggingInterceptor)
-        .build()
-
-    val api: LungApiService = Retrofit.Builder()
-        .baseUrl(AppConfig.BACKEND_BASE_URL)
-        .client(okHttpClient)
-        .addConverterFactory(GsonConverterFactory.create())
-        .build()
-        .create(LungApiService::class.java)
+    private fun createApi(client: OkHttpClient): LungApiService {
+        return Retrofit.Builder()
+            .baseUrl(AppConfig.BACKEND_BASE_URL)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(LungApiService::class.java)
+    }
 }

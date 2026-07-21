@@ -107,12 +107,14 @@ private fun AuthenticatedGraph(
         composable(
             route = AppRoutes.HISTORY_DETAIL_ROUTE,
             arguments = listOf(
-                navArgument("predictionId") {
+                navArgument(AppRoutes.PREDICTION_ID_ARG) {
                     type = NavType.StringType
                 }
             )
         ) { backStackEntry ->
-            val predictionId = backStackEntry.arguments?.getString("predictionId").orEmpty()
+            val predictionId = backStackEntry.arguments
+                ?.getString(AppRoutes.PREDICTION_ID_ARG)
+                .orEmpty()
             HistoryDetailScreen(
                 predictionId = predictionId,
                 onBack = { navController.popBackStack() }

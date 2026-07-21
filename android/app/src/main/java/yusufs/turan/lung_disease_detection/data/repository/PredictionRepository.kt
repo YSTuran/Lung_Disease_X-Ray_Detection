@@ -3,11 +3,15 @@ package yusufs.turan.lung_disease_detection.data.repository
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.OpenableColumns
+import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody
+import okio.BufferedSink
+import okio.source
 import yusufs.turan.lung_disease_detection.data.remote.api.LungApiService
 import yusufs.turan.lung_disease_detection.data.remote.dto.PredictionRecordResponse
+import java.io.IOException
 
 class PredictionRepository(
     private val apiService: LungApiService,
@@ -17,20 +21,14 @@ class PredictionRepository(
     suspend fun predict(uri: Uri): Result<PredictionRecordResponse> {
         return runCatching {
             val metadata = readMetadata(uri)
-            val bytes = contentResolver.openInputStream(uri)?.use { inputStream ->
-                inputStream.readBytes()
-            } ?: throw IllegalArgumentException("Secilen goruntu okunamadi.")
-
-            if (bytes.isEmpty()) {
-                throw IllegalArgumentException("Secilen goruntu bos.")
-            }
-
-            if (bytes.size > MAX_UPLOAD_SIZE_BYTES) {
-                throw IllegalArgumentException("Goruntu boyutu 10 MB sinirini asmamalidir.")
-            }
+            validateKnownFileSize(metadata.fileSize)
 
             val mediaType = metadata.mimeType.toMediaTypeOrNull()
-            val requestBody = bytes.toRequestBody(mediaType)
+            val requestBody = createStreamingRequestBody(
+                uri = uri,
+                mediaType = mediaType,
+                fileSize = metadata.fileSize
+            )
             val multipart = MultipartBody.Part.createFormData(
                 name = "file",
                 filename = metadata.fileName,
@@ -43,11 +41,20 @@ class PredictionRepository(
 
     private fun readMetadata(uri: Uri): ImageMetadata {
         var fileName: String? = null
+        var fileSize: Long? = null
 
         contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (cursor.moveToFirst() && nameIndex >= 0) {
-                fileName = cursor.getString(nameIndex)
+            val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+
+            if (cursor.moveToFirst()) {
+                if (nameIndex >= 0) {
+                    fileName = cursor.getString(nameIndex)
+                }
+
+                if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
+                    fileSize = cursor.getLong(sizeIndex).takeIf { it >= 0L }
+                }
             }
         }
 
@@ -55,8 +62,53 @@ class PredictionRepository(
 
         return ImageMetadata(
             fileName = sanitizeFileName(fileName, mimeType),
-            mimeType = mimeType
+            mimeType = mimeType,
+            fileSize = fileSize ?: readFileSizeFromDescriptor(uri)
         )
+    }
+
+    private fun readFileSizeFromDescriptor(uri: Uri): Long? {
+        return try {
+            contentResolver.openAssetFileDescriptor(uri, "r")?.use { descriptor ->
+                descriptor.length.takeIf { it >= 0L }
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
+    private fun validateKnownFileSize(fileSize: Long?) {
+        if (fileSize == 0L) {
+            throw IllegalArgumentException("Secilen goruntu bos.")
+        }
+
+        if (fileSize != null && fileSize > MAX_UPLOAD_SIZE_BYTES) {
+            throw IllegalArgumentException("Goruntu boyutu 10 MB sinirini asmamalidir.")
+        }
+    }
+
+    private fun createStreamingRequestBody(
+        uri: Uri,
+        mediaType: MediaType?,
+        fileSize: Long?
+    ): RequestBody {
+        return object : RequestBody() {
+            override fun contentType(): MediaType? {
+                return mediaType
+            }
+
+            override fun contentLength(): Long {
+                return fileSize ?: -1L
+            }
+
+            override fun writeTo(sink: BufferedSink) {
+                contentResolver.openInputStream(uri)?.use { inputStream ->
+                    sink.writeAll(inputStream.source())
+                } ?: throw IOException("Secilen goruntu okunamadi.")
+            }
+        }
     }
 
     private fun sanitizeFileName(fileName: String?, mimeType: String): String {
@@ -83,11 +135,12 @@ class PredictionRepository(
 
     private data class ImageMetadata(
         val fileName: String,
-        val mimeType: String
+        val mimeType: String,
+        val fileSize: Long?
     )
 
     companion object {
-        private const val MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
+        private const val MAX_UPLOAD_SIZE_BYTES = 10L * 1024L * 1024L
         private const val DEFAULT_MIME_TYPE = "image/jpeg"
     }
 }
