@@ -21,6 +21,21 @@ class FirebaseAuthManager(
         return requireNotNull(result.user)
     }
 
+    suspend fun reloadCurrentUser(): FirebaseUser {
+        val user = requireNotNull(firebaseAuth.currentUser)
+        user.reload().await()
+        return requireNotNull(firebaseAuth.currentUser)
+    }
+
+    suspend fun sendVerificationEmailToCurrentUser() {
+        val user = requireNotNull(firebaseAuth.currentUser)
+        user.sendEmailVerification().await()
+    }
+
+    suspend fun sendPasswordResetEmail(email: String) {
+        firebaseAuth.sendPasswordResetEmail(email).await()
+    }
+
     fun signOut() {
         firebaseAuth.signOut()
     }

@@ -14,6 +14,7 @@ import yusufs.turan.lung_disease_detection.data.auth.FirebaseAuthManager
 import yusufs.turan.lung_disease_detection.data.remote.dto.AuthMeResponse
 import yusufs.turan.lung_disease_detection.data.repository.AuthRepository
 import yusufs.turan.lung_disease_detection.data.repository.ConsentRepository
+import yusufs.turan.lung_disease_detection.data.repository.EmailNotVerifiedException
 
 data class AuthUiState(
     val email: String = "",
@@ -25,7 +26,9 @@ data class AuthUiState(
     val isLoggedIn: Boolean = false,
     val hasRequiredConsent: Boolean = false,
     val backendUser: AuthMeResponse? = null,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val successMessage: String? = null,
+    val canResendVerificationEmail: Boolean = false
 )
 
 class AuthViewModel(
@@ -53,15 +56,34 @@ class AuthViewModel(
     }
 
     fun onEmailChange(value: String) {
-        _uiState.update { it.copy(email = value, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                email = value,
+                errorMessage = null,
+                successMessage = null,
+                canResendVerificationEmail = false
+            )
+        }
     }
 
     fun onPasswordChange(value: String) {
-        _uiState.update { it.copy(password = value, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                password = value,
+                errorMessage = null,
+                successMessage = null
+            )
+        }
     }
 
     fun onConfirmPasswordChange(value: String) {
-        _uiState.update { it.copy(confirmPassword = value, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                confirmPassword = value,
+                errorMessage = null,
+                successMessage = null
+            )
+        }
     }
 
     fun toggleMode() {
@@ -70,7 +92,9 @@ class AuthViewModel(
                 isRegisterMode = !it.isRegisterMode,
                 password = "",
                 confirmPassword = "",
-                errorMessage = null
+                errorMessage = null,
+                successMessage = null,
+                canResendVerificationEmail = false
             )
         }
     }
@@ -93,28 +117,53 @@ class AuthViewModel(
                     } else {
                         "Giris yapiliyor. Render servisi uykudaysa ilk istek 1-2 dakika surebilir."
                     },
-                    errorMessage = null
+                    errorMessage = null,
+                    successMessage = null,
+                    canResendVerificationEmail = false
                 )
             }
 
-            val result = if (state.isRegisterMode) {
-                authRepository.register(state.email.trim(), state.password)
+            if (state.isRegisterMode) {
+                submitRegister(state)
             } else {
-                authRepository.signIn(state.email.trim(), state.password)
+                submitSignIn(state)
+            }
+        }
+    }
+
+    fun sendPasswordResetEmail() {
+        val email = _uiState.value.email.trim()
+
+        if (email.isBlank()) {
+            _uiState.update {
+                it.copy(
+                    errorMessage = "Sifre sifirlama baglantisi icin e-posta adresini yazmalisin.",
+                    successMessage = null
+                )
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    loadingMessage = "Sifre sifirlama e-postasi gonderiliyor.",
+                    errorMessage = null,
+                    successMessage = null
+                )
             }
 
-            result
-                .onSuccess { session ->
+            authRepository.sendPasswordResetEmail(email)
+                .onSuccess {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
-                            isLoggedIn = true,
-                            hasRequiredConsent = session.hasRequiredConsent,
-                            backendUser = session.backendUser,
                             password = "",
                             confirmPassword = "",
-                            errorMessage = null
+                            errorMessage = null,
+                            successMessage = "Sifre sifirlama baglantisi $email adresine gonderildi."
                         )
                     }
                 }
@@ -123,7 +172,59 @@ class AuthViewModel(
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
-                            errorMessage = throwable.toUserFriendlyMessage("Islem basarisiz oldu.")
+                            errorMessage = throwable.toUserFriendlyMessage("Sifre sifirlama e-postasi gonderilemedi."),
+                            successMessage = null
+                        )
+                    }
+                }
+        }
+    }
+
+    fun resendVerificationEmail() {
+        val state = _uiState.value
+        val email = state.email.trim()
+
+        if (email.isBlank() || state.password.length < 6) {
+            _uiState.update {
+                it.copy(
+                    errorMessage = "Dogrulama e-postasini tekrar gondermek icin e-posta ve sifreni yazmalisin.",
+                    successMessage = null
+                )
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    loadingMessage = "Dogrulama e-postasi tekrar gonderiliyor.",
+                    errorMessage = null,
+                    successMessage = null
+                )
+            }
+
+            authRepository.resendVerificationEmail(email, state.password)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            loadingMessage = null,
+                            password = "",
+                            confirmPassword = "",
+                            errorMessage = null,
+                            successMessage = "Dogrulama e-postasi $email adresine tekrar gonderildi.",
+                            canResendVerificationEmail = false
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            loadingMessage = null,
+                            errorMessage = throwable.toUserFriendlyMessage("Dogrulama e-postasi tekrar gonderilemedi."),
+                            successMessage = null
                         )
                     }
                 }
@@ -136,7 +237,8 @@ class AuthViewModel(
                 it.copy(
                     isLoading = true,
                     loadingMessage = "KVKK onayi kaydediliyor.",
-                    errorMessage = null
+                    errorMessage = null,
+                    successMessage = null
                 )
             }
 
@@ -147,7 +249,8 @@ class AuthViewModel(
                             isLoading = false,
                             loadingMessage = null,
                             hasRequiredConsent = true,
-                            errorMessage = null
+                            errorMessage = null,
+                            successMessage = null
                         )
                     }
                 }
@@ -156,7 +259,8 @@ class AuthViewModel(
                         it.copy(
                             isLoading = false,
                             loadingMessage = null,
-                            errorMessage = throwable.toUserFriendlyMessage("KVKK onayi kaydedilemedi.")
+                            errorMessage = throwable.toUserFriendlyMessage("KVKK onayi kaydedilemedi."),
+                            successMessage = null
                         )
                     }
                 }
@@ -176,7 +280,8 @@ class AuthViewModel(
                 it.copy(
                     isLoading = true,
                     loadingMessage = "Backend kullanicisi kontrol ediliyor. Render servisi uykudaysa bekleyebilirsin.",
-                    errorMessage = null
+                    errorMessage = null,
+                    successMessage = null
                 )
             }
 
@@ -188,7 +293,8 @@ class AuthViewModel(
                             loadingMessage = null,
                             isLoggedIn = true,
                             hasRequiredConsent = session.hasRequiredConsent,
-                            backendUser = session.backendUser
+                            backendUser = session.backendUser,
+                            successMessage = null
                         )
                     }
                 }
@@ -200,11 +306,75 @@ class AuthViewModel(
                             isLoggedIn = false,
                             hasRequiredConsent = false,
                             backendUser = null,
-                            errorMessage = throwable.toUserFriendlyMessage("Backend kullanicisi alinamadi.")
+                            errorMessage = throwable.toUserFriendlyMessage("Backend kullanicisi alinamadi."),
+                            successMessage = null,
+                            canResendVerificationEmail = throwable is EmailNotVerifiedException
                         )
                     }
                 }
         }
+    }
+
+    private suspend fun submitRegister(state: AuthUiState) {
+        val email = state.email.trim()
+
+        authRepository.register(email, state.password)
+            .onSuccess {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        loadingMessage = null,
+                        isRegisterMode = false,
+                        password = "",
+                        confirmPassword = "",
+                        errorMessage = null,
+                        successMessage = "Dogrulama e-postasi $email adresine gonderildi. E-postani dogruladiktan sonra giris yapabilirsin.",
+                        canResendVerificationEmail = false
+                    )
+                }
+            }
+            .onFailure { throwable ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        loadingMessage = null,
+                        errorMessage = throwable.toUserFriendlyMessage("Kayit basarisiz oldu."),
+                        successMessage = null,
+                        canResendVerificationEmail = false
+                    )
+                }
+            }
+    }
+
+    private suspend fun submitSignIn(state: AuthUiState) {
+        authRepository.signIn(state.email.trim(), state.password)
+            .onSuccess { session ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        loadingMessage = null,
+                        isLoggedIn = true,
+                        hasRequiredConsent = session.hasRequiredConsent,
+                        backendUser = session.backendUser,
+                        password = "",
+                        confirmPassword = "",
+                        errorMessage = null,
+                        successMessage = null,
+                        canResendVerificationEmail = false
+                    )
+                }
+            }
+            .onFailure { throwable ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        loadingMessage = null,
+                        errorMessage = throwable.toUserFriendlyMessage("Giris basarisiz oldu."),
+                        successMessage = null,
+                        canResendVerificationEmail = throwable is EmailNotVerifiedException
+                    )
+                }
+            }
     }
 
     private fun validate(state: AuthUiState): String? {

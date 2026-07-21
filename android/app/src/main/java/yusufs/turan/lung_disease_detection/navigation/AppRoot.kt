@@ -49,6 +49,8 @@ fun AppRoot(
             onConfirmPasswordChange = authViewModel::onConfirmPasswordChange,
             onSubmit = authViewModel::submit,
             onToggleMode = authViewModel::toggleMode,
+            onForgotPassword = authViewModel::sendPasswordResetEmail,
+            onResendVerificationEmail = authViewModel::resendVerificationEmail,
             modifier = modifier
         )
     }
