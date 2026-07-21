@@ -14,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import yusufs.turan.lung_disease_detection.ui.auth.AuthUiState
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppCard
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 
 @Composable
 fun ConsentScreen(
@@ -30,80 +32,95 @@ fun ConsentScreen(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(20.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.Start
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "KVKK Aydinlatma ve Onay",
+                text = "KVKK Onayi",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Bu uygulamada yukledigin rontgen goruntusu yalnizca analiz amaciyla backend servisine gonderilir. Goruntu kalici olarak saklanmaz; tahmin sonucu ve teknik analiz kaydi hesabina bagli olarak tutulur.",
-                style = MaterialTheme.typography.bodyLarge
+                text = "Analize devam etmek icin onay gereklidir.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "Analiz sonucu tibbi tani yerine gecmez. Kesin degerlendirme icin uzman hekime basvurulmalidir.",
-                style = MaterialTheme.typography.bodyLarge
-            )
-
-            if (state.errorMessage != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = state.errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            if (state.isLoading && state.loadingMessage != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = state.loadingMessage,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
-                onClick = onAccept,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isLoading
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp
+            AppCard {
+                Text(
+                    text = "Veri Kullanimi",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "Yukledigin rontgen goruntusu yalnizca analiz icin backend servisine gonderilir. Goruntu kalici olarak saklanmaz; tahmin sonucu ve teknik analiz kaydi hesabina bagli tutulur.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "Analiz sonucu tibbi tani yerine gecmez. Kesin degerlendirme icin uzman hekime basvurulmalidir.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (state.errorMessage != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    AppStatusMessage(
+                        text = state.errorMessage,
+                        isError = true
                     )
-                } else {
-                    Text("Kabul Ediyorum")
                 }
-            }
 
-            Spacer(modifier = Modifier.height(12.dp))
+                if (state.isLoading && state.loadingMessage != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedButton(
-                onClick = onSignOut,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isLoading
-            ) {
-                Text("Cikis Yap")
+                    AppStatusMessage(text = state.loadingMessage)
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Button(
+                    onClick = onAccept,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isLoading
+                ) {
+                    if (state.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Kabul Ediyorum")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedButton(
+                    onClick = onSignOut,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isLoading
+                ) {
+                    Text("Cikis Yap")
+                }
             }
         }
     }

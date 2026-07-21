@@ -14,7 +14,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import yusufs.turan.lung_disease_detection.ui.auth.AuthUiState
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppCard
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 
 @Composable
 fun HomeScreen(
@@ -32,12 +34,12 @@ fun HomeScreen(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(20.dp),
             verticalArrangement = Arrangement.Top
         ) {
             Text(
@@ -47,57 +49,52 @@ fun HomeScreen(
             )
 
             Text(
-                text = "Rontgen analizi ve gecmis kayitlari",
+                text = "Rontgen analizi, gecmis kayitlar ve hesap ayarlari",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             UserSummaryCard(state = state)
 
             if (state.errorMessage != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
+                AppStatusMessage(
                     text = state.errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    isError = true
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             MenuCard(
                 title = "Rontgen Analizi",
-                description = "Galeriden tek bir rontgen sec, modeli calistir ve sonucu detayli incele.",
+                description = "Tek bir goruntu secip model sonucunu incele.",
                 actionText = "Analize basla",
-                containerColor = Color(0xFF0F766E),
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
                 onClick = onAnalyzeClick,
-                modifier = Modifier.height(156.dp)
+                modifier = Modifier.height(144.dp)
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             MenuCard(
                 title = "Analiz Gecmisi",
-                description = "Onceki tahmin sonuclarini listele, detaylari gor ve kayitlari yonet.",
+                description = "Onceki sonuclari gor, detaylari ac ve kayitlari yonet.",
                 actionText = "Gecmisi ac",
-                containerColor = Color(0xFF2563EB),
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 onClick = onHistoryClick,
                 modifier = Modifier.height(128.dp)
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             MenuCard(
                 title = "Ayarlar",
-                description = "Profil bilgileri, KVKK onaylari, gizlilik notu ve cikis islemleri.",
+                description = "Profil, KVKK onaylari ve gizlilik tercihleri.",
                 actionText = "Ayarlara git",
-                containerColor = Color(0xFFB45309),
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 onClick = onSettingsClick,
                 modifier = Modifier.height(128.dp)
             )
@@ -116,28 +113,22 @@ fun HomeScreen(
 
 @Composable
 private fun UserSummaryCard(state: AuthUiState) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+    AppCard(
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = state.backendUser?.email ?: "Oturum bilgisi yok",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+        Text(
+            text = state.backendUser?.email ?: "Oturum bilgisi yok",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
 
-            Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
-            Text(
-                text = "Rol: ${state.backendUser?.role ?: "-"}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = "Rol: ${state.backendUser?.role ?: "-"}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -147,7 +138,6 @@ private fun MenuCard(
     description: String,
     actionText: String,
     containerColor: Color,
-    contentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -155,9 +145,10 @@ private fun MenuCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
-            contentColor = contentColor
+            contentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
         Column(
@@ -184,6 +175,7 @@ private fun MenuCard(
             Text(
                 text = actionText,
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold
             )
         }

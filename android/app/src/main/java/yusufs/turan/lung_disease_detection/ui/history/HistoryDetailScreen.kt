@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppCard
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 import yusufs.turan.lung_disease_detection.ui.prediction.PredictionResultContent
 
@@ -35,12 +37,12 @@ fun HistoryDetailScreen(
         historyDetailViewModel.loadDetail(predictionId)
     }
 
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp)
+                .padding(20.dp)
         ) {
             ScreenTopBar(
                 title = "Gecmis Detayi",
@@ -51,16 +53,21 @@ fun HistoryDetailScreen(
 
             when {
                 state.isLoading -> {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text("Kayit yukleniyor.")
+                    AppCard {
+                        CircularProgressIndicator()
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "Kayit yukleniyor.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 state.errorMessage != null -> {
-                    Text(
+                    AppStatusMessage(
                         text = state.errorMessage ?: "Gecmis detayi alinamadi.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium
+                        isError = true
                     )
                 }
 
@@ -69,9 +76,9 @@ fun HistoryDetailScreen(
                 }
 
                 else -> {
-                    Text(
+                    AppStatusMessage(
                         text = "Kayit bulunamadi.",
-                        style = MaterialTheme.typography.bodyMedium
+                        isError = true
                     )
                 }
             }

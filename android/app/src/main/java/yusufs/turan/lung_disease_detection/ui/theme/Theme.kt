@@ -1,54 +1,58 @@
 package yusufs.turan.lung_disease_detection.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Color(0xFFB8D8D4),
+    onPrimary = Color(0xFF18383B),
+    primaryContainer = Color(0xFF264B50),
+    onPrimaryContainer = Color(0xFFD9E9E7),
+    secondary = Color(0xFFC8D8D3),
+    secondaryContainer = Color(0xFF344B46),
+    tertiary = Color(0xFFCCD0EA),
+    background = Color(0xFF101917),
+    surface = Color(0xFF17211F),
+    surfaceVariant = Color(0xFF26322F),
+    onBackground = Color(0xFFE7EEEA),
+    onSurface = Color(0xFFE7EEEA),
+    onSurfaceVariant = Color(0xFFC2CEC9),
+    outline = Color(0xFF52605C),
+    error = Color(0xFFFFB4AB),
+    errorContainer = Color(0xFF690005)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = MedicalPrimary,
+    onPrimary = MedicalOnPrimary,
+    primaryContainer = MedicalPrimaryContainer,
+    onPrimaryContainer = MedicalOnPrimaryContainer,
+    secondary = MedicalSecondary,
+    onSecondary = MedicalOnPrimary,
+    secondaryContainer = MedicalSecondaryContainer,
+    tertiary = MedicalTertiary,
+    tertiaryContainer = MedicalTertiaryContainer,
+    background = MedicalBackground,
+    surface = MedicalSurface,
+    surfaceVariant = MedicalSurfaceSoft,
+    onBackground = MedicalText,
+    onSurface = MedicalText,
+    onSurfaceVariant = MedicalTextMuted,
+    outline = MedicalOutline,
+    error = MedicalError,
+    errorContainer = MedicalErrorContainer
 )
 
 @Composable
 fun Lung_Disease_DetectionTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,

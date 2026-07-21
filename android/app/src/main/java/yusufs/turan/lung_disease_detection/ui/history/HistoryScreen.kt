@@ -16,7 +16,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,6 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import yusufs.turan.lung_disease_detection.data.remote.dto.PredictionRecordResponse
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppCard
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 import yusufs.turan.lung_disease_detection.ui.prediction.formatPredictionPercent
 
@@ -39,11 +41,11 @@ fun HistoryScreen(
 ) {
     val state by historyViewModel.uiState.collectAsState()
 
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(20.dp),
             horizontalAlignment = Alignment.Start
         ) {
             ScreenTopBar(
@@ -80,21 +82,16 @@ fun HistoryScreen(
             val errorMessage = state.errorMessage
             if (errorMessage != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(
+                AppStatusMessage(
                     text = errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    isError = true
                 )
             }
 
             val infoMessage = state.infoMessage
             if (infoMessage != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = infoMessage,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                AppStatusMessage(text = infoMessage)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -139,27 +136,22 @@ fun HistoryScreen(
 
 @Composable
 private fun HistoryInfoCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+    AppCard(
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Kayitlar",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+        Text(
+            text = "Kayitlar",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
 
-            Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
-            Text(
-                text = "Rontgen goruntuleri saklanmaz; burada yalnizca tahmin sonuclari tutulur.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        Text(
+            text = "Rontgen goruntuleri saklanmaz; burada yalnizca tahmin sonuclari tutulur.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -173,6 +165,10 @@ private fun HistoryRecordCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         onClick = onOpenDetail
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -235,7 +231,8 @@ private fun HistoryLine(label: String, value: String) {
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

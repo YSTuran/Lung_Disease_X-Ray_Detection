@@ -24,7 +24,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppCard
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 
 @Composable
@@ -58,12 +60,12 @@ fun PredictionScreen(
         onResult = predictionViewModel::onImageSelected
     )
 
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(20.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
@@ -75,7 +77,7 @@ fun PredictionScreen(
 
             InfoCard(
                 title = "Goruntu yukle",
-                description = "Tek bir rontgen goruntusu sec ve modeli calistir. Goruntu uygulamada kalici olarak saklanmaz."
+                description = "Tek bir rontgen goruntusu sec ve modeli calistir."
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -132,10 +134,9 @@ fun PredictionScreen(
             if (errorMessage != null) {
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text(
+                AppStatusMessage(
                     text = errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    isError = true
                 )
             }
 
@@ -169,31 +170,26 @@ private fun InfoCard(
     description: String,
     emphasized: Boolean = false
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (emphasized) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
-        )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium
-            )
+    AppCard(
+        containerColor = if (emphasized) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surface
         }
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -220,7 +216,11 @@ private fun SelectedImagePreview(state: PredictionUiState) {
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1.15f),
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         if (imageBitmap != null) {
             Image(

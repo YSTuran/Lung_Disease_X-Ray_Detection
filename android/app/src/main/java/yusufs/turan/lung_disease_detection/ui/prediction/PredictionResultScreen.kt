@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 
 @Composable
@@ -27,12 +28,12 @@ fun PredictionResultScreen(
     val state by predictionViewModel.uiState.collectAsState()
     val result = state.result
 
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp)
+                .padding(20.dp)
         ) {
             ScreenTopBar(
                 title = "Sonuc Detayi",
@@ -42,9 +43,9 @@ fun PredictionResultScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             if (result == null) {
-                Text(
+                AppStatusMessage(
                     text = "Gosterilecek analiz sonucu bulunamadi.",
-                    style = MaterialTheme.typography.bodyMedium
+                    isError = true
                 )
             } else {
                 PredictionResultContent(result = result)

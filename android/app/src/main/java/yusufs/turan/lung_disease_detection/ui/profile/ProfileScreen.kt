@@ -8,17 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppCard
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 import yusufs.turan.lung_disease_detection.ui.common.ScreenTopBar
 
 @Composable
@@ -40,12 +39,12 @@ fun ProfileScreen(
     val state by profileViewModel.uiState.collectAsState()
     val isBusy = state.isLoading || state.isSaving
 
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(20.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
@@ -84,21 +83,16 @@ fun ProfileScreen(
             val errorMessage = state.errorMessage
             if (errorMessage != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(
+                AppStatusMessage(
                     text = errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    isError = true
                 )
             }
 
             val infoMessage = state.infoMessage
             if (infoMessage != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = infoMessage,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                AppStatusMessage(text = infoMessage)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -140,53 +134,48 @@ private fun ProfileFormCard(
     onInstitutionChange: (String) -> Unit,
     onTitleChange: (String) -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Profil Bilgileri",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+    AppCard {
+        Text(
+            text = "Profil Bilgileri",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = displayName,
-                onValueChange = onDisplayNameChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Gorunen Ad") },
-                singleLine = true,
-                enabled = enabled,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
-            )
+        OutlinedTextField(
+            value = displayName,
+            onValueChange = onDisplayNameChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Gorunen Ad") },
+            singleLine = true,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = institution,
-                onValueChange = onInstitutionChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Kurum") },
-                singleLine = true,
-                enabled = enabled,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
-            )
+        OutlinedTextField(
+            value = institution,
+            onValueChange = onInstitutionChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Kurum") },
+            singleLine = true,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = title,
-                onValueChange = onTitleChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Unvan") },
-                singleLine = true,
-                enabled = enabled,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
-            )
-        }
+        OutlinedTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Unvan") },
+            singleLine = true,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+        )
     }
 }
 
@@ -196,25 +185,19 @@ private fun ProfileInfoCard(
     privacyMode: String,
     updatedAt: String
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+    AppCard(
+        containerColor = MaterialTheme.colorScheme.surfaceVariant
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Hesap Bilgileri",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+        Text(
+            text = "Hesap Bilgileri",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-            Text("Rol: $role")
-            Text("Gizlilik modu: $privacyMode")
-            Text("Son guncelleme: $updatedAt")
-        }
+        Text("Rol: $role", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Gizlilik modu: $privacyMode", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Son guncelleme: $updatedAt", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -17,7 +17,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import yusufs.turan.lung_disease_detection.ui.common.AppBackground
+import yusufs.turan.lung_disease_detection.ui.common.AppCard
+import yusufs.turan.lung_disease_detection.ui.common.AppStatusMessage
 
 @Composable
 fun AuthScreen(
@@ -40,146 +42,157 @@ fun AuthScreen(
     onResendVerificationEmail: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier.fillMaxSize()) {
+    AppBackground(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(20.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.Start
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = if (state.isRegisterMode) "Kayit Ol" else "Giris Yap",
+                text = "Lung X-Ray",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
 
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Hesabina guvenli sekilde eris.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
             Spacer(modifier = Modifier.height(24.dp))
 
-            OutlinedTextField(
-                value = state.email,
-                onValueChange = onEmailChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("E-posta") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                enabled = !state.isLoading
-            )
+            AppCard {
+                Text(
+                    text = if (state.isRegisterMode) "Kayit Ol" else "Giris Yap",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            OutlinedTextField(
-                value = state.password,
-                onValueChange = onPasswordChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Sifre") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                enabled = !state.isLoading
-            )
+                OutlinedTextField(
+                    value = state.email,
+                    onValueChange = onEmailChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("E-posta") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    enabled = !state.isLoading
+                )
 
-            if (state.isRegisterMode) {
                 Spacer(modifier = Modifier.height(12.dp))
 
                 OutlinedTextField(
-                    value = state.confirmPassword,
-                    onValueChange = onConfirmPasswordChange,
+                    value = state.password,
+                    onValueChange = onPasswordChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Sifre Tekrar") },
+                    label = { Text("Sifre") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     enabled = !state.isLoading
                 )
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(
-                        onClick = onForgotPassword,
+
+                if (state.isRegisterMode) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = state.confirmPassword,
+                        onValueChange = onConfirmPasswordChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Sifre Tekrar") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         enabled = !state.isLoading
-                    ) {
-                        Text("Sifremi unuttum")
-                    }
-                }
-            }
-
-            if (state.errorMessage != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = state.errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            if (state.successMessage != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = state.successMessage,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            if (state.isLoading && state.loadingMessage != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = state.loadingMessage,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Button(
-                onClick = onSubmit,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isLoading
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
                     )
                 } else {
-                    Text(if (state.isRegisterMode) "Kayit Ol" else "Giris Yap")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(
+                            onClick = onForgotPassword,
+                            enabled = !state.isLoading
+                        ) {
+                            Text("Sifremi unuttum")
+                        }
+                    }
                 }
-            }
 
-            if (state.canResendVerificationEmail) {
-                Spacer(modifier = Modifier.height(12.dp))
+                if (state.errorMessage != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                OutlinedButton(
-                    onClick = onResendVerificationEmail,
+                    AppStatusMessage(
+                        text = state.errorMessage,
+                        isError = true
+                    )
+                }
+
+                if (state.successMessage != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    AppStatusMessage(
+                        text = state.successMessage
+                    )
+                }
+
+                if (state.isLoading && state.loadingMessage != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    AppStatusMessage(text = state.loadingMessage)
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Button(
+                    onClick = onSubmit,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.isLoading
                 ) {
-                    Text("Dogrulama e-postasini tekrar gonder")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedButton(
-                onClick = onToggleMode,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isLoading
-            ) {
-                Text(
-                    if (state.isRegisterMode) {
-                        "Hesabin var mi? Giris Yap"
+                    if (state.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
                     } else {
-                        "Hesabin yok mu? Kayit Ol"
+                        Text(if (state.isRegisterMode) "Kayit Ol" else "Giris Yap")
                     }
-                )
+                }
+
+                if (state.canResendVerificationEmail) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedButton(
+                        onClick = onResendVerificationEmail,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !state.isLoading
+                    ) {
+                        Text("Dogrulama e-postasini tekrar gonder")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedButton(
+                    onClick = onToggleMode,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isLoading
+                ) {
+                    Text(
+                        if (state.isRegisterMode) {
+                            "Hesabin var mi? Giris Yap"
+                        } else {
+                            "Hesabin yok mu? Kayit Ol"
+                        }
+                    )
+                }
             }
         }
     }
