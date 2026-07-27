@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
   if [ -z "${DATABASE_URL:-}" ]; then
-    echo "DATABASE_URL is not configured. Set it from Render PostgreSQL Internal Database URL."
+    echo "DATABASE_URL is not configured. Set it to the PostgreSQL connection string used by this service."
     exit 1
   fi
 
