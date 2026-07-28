@@ -1,6 +1,11 @@
 from typing import Any
 
+import logging
+
+from .auth import delete_firebase_user
 from .database import get_connection, get_or_create_demo_user
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_PROFILE = {
     "display_name": "Demo User",
@@ -22,6 +27,46 @@ def get_profile(user: dict | None = None) -> dict[str, Any]:
 
 def update_profile(update: dict[str, Any], user: dict | None = None) -> dict[str, Any]:
     return _update_database_profile(update, user)
+
+
+def delete_account(user: dict | None = None) -> dict[str, Any]:
+    user = _resolve_user(user)
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                DELETE FROM users
+                WHERE id = %s
+                RETURNING id
+                """,
+                (user["id"],),
+            )
+            deleted_user = cursor.fetchone()
+
+        connection.commit()
+
+    firebase_user_deleted = False
+
+    try:
+        firebase_user_deleted = delete_firebase_user(user["firebase_uid"])
+    except Exception as exc:
+        logger.warning(
+            "Firebase account deletion failed after database account deletion. firebase_uid=%s error_type=%s detail=%s",
+            user["firebase_uid"],
+            type(exc).__name__,
+            str(exc),
+        )
+
+    return {
+        "deleted": deleted_user is not None,
+        "firebase_user_deleted": firebase_user_deleted,
+        "detail": (
+            "Account data was deleted. Firebase user was deleted."
+            if firebase_user_deleted
+            else "Account data was deleted. Firebase user deletion was skipped or could not be completed."
+        ),
+    }
 
 
 def _get_database_profile(user: dict | None = None) -> dict[str, Any]:

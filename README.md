@@ -1,142 +1,152 @@
-# Lung Disease X-Ray Detection Backend
+# Lung Disease X-Ray Detection
 
-FastAPI tabanli bu backend, yuklenen tek bir rontgen goruntusunu model ile analiz eder ve sonucu JSON olarak dondurur.
+Bu proje, rontgen goruntusu uzerinden akciger hastaligi tahmini yapan FastAPI backend ve Android mobil uygulamasindan olusur.
 
-Kod yapisi `backend/app/routers/` altinda endpoint gruplarina ayrilmistir. `main.py` uygulama ayarlari, CORS ve router baglantilarindan sorumludur.
+Backend tarafinda egitilmis PyTorch modeli kullanilir. Mobil uygulama Firebase Authentication ile kullaniciyi dogrular, rontgen goruntusunu backend'e gonderir ve analiz sonucunu kullaniciya gosterir.
+
+## Genel Yapi
+
+```txt
+backend/   FastAPI, PyTorch model, PostgreSQL, Firebase Admin
+android/   Kotlin Android, Jetpack Compose, Firebase Auth, Retrofit
+```
+
+## Temel Ozellikler
+
+- Tek rontgen goruntusu ile model tahmini
+- Firebase Authentication ile giris/kayit
+- E-posta dogrulama ve sifremi unuttum akisi
+- Supabase PostgreSQL ile kullanici, profil, gecmis ve KVKK kayitlari
+- Analiz gecmisi listeleme, detay goruntuleme ve silme
+- Profil goruntuleme/guncelleme
+- Hesap silme
+- KVKK odakli veri minimizasyonu
+- Render uzerinden backend deploy
 
 ## KVKK Odakli Tasarim
 
-- Yuklenen ham rontgen goruntusu varsayilan olarak kalici sekilde saklanmaz.
+- Yuklenen ham rontgen goruntusu kalici olarak saklanmaz.
 - Tahmin gecmisinde dosya adi tutulmaz.
-- History kayitlarinda sadece minimum teknik veri saklanir: tahmin, guven skoru, olasiliklar, tarih ve islem suresi.
-- `DELETE /history/{prediction_id}` ile tahmin kaydi silinebilir.
-- Bu proje tani koyma araci degildir; son karar uzman hekim tarafindan verilmelidir.
+- Analiz sonucunda yalnizca tahmin, guven skoru, olasiliklar, risk seviyesi, model bilgisi ve tarih gibi minimum veriler saklanir.
+- `DELETE /history/{prediction_id}` ile tek analiz kaydi silinebilir.
+- `DELETE /history` ile tum analiz gecmisi silinebilir.
+- `DELETE /profile` ile kullanici hesabi ve iliskili veriler silinebilir.
+- Analiz sonucu tibbi tani yerine gecmez; kesin degerlendirme uzman hekim tarafindan yapilmalidir.
 
-## HTTPS/TLS Ile Calistirma
-
-Backend artik yerel gelistirme icin HTTPS uzerinden calistirilacak sekilde hazirlandi.
-
-```powershell
-cd C:\Users\Yusuf\Desktop\Lung_Disease_X-Ray_Detection\backend
-.\run_https_server.bat
-```
-
-Ilk calistirmada `backend/certs/cert.pem` ve `backend/certs/key.pem` dosyalari olusturulur.
-
-Swagger:
-
-```txt
-https://127.0.0.1:8443/docs
-```
-
-Tarayici self-signed sertifika icin uyari gosterebilir. Bu local gelistirme sertifikasidir.
-
-Android emulator veya fiziksel cihaz ile test icin:
-
-```powershell
-cd C:\Users\Yusuf\Desktop\Lung_Disease_X-Ray_Detection\backend
-.\run_https_server_mobile.bat
-```
-
-Mobil entegrasyon notlari:
-
-```txt
-backend/docs/mobile_integration.md
-```
-
-Render deployment notlari:
-
-```txt
-backend/docs/render_deployment.md
-```
-
-## Endpointler
+## Backend Endpointleri
 
 ```txt
 GET     /
 GET     /health
+
 GET     /auth/me
+
 POST    /predict
+
 GET     /history
 DELETE  /history
 GET     /history/{prediction_id}
 DELETE  /history/{prediction_id}
+
 GET     /profile
 PUT     /profile
+DELETE  /profile
+
 GET     /model-info
+
 GET     /consents
 POST    /consents
 ```
 
+## Health Kontrolu
+
+Deploy sonrasi ilk kontrol edilmesi gereken endpoint:
+
+```txt
+GET /health
+```
+
+Beklenen veritabani durumu:
+
+```json
+{
+  "status": "ok",
+  "model_loaded": false,
+  "database": {
+    "configured": true,
+    "connected": true,
+    "detail": "PostgreSQL connection is healthy."
+  }
+}
+```
+
+`connected: true` gorunmuyorsa `DATABASE_URL`, Supabase sifresi, pooler kullanici adi veya SSL ayarlari kontrol edilmelidir.
+
 ## Model
 
-Backend sadece su dosyayi kullanir:
+Backend su model dosyasini kullanir:
 
 ```txt
 backend/models/model.pt
 ```
 
-`stage2_best.pt` fallback'i kaldirilmistir.
-
-## Profil Ornegi
-
-```json
-{
-  "display_name": "Demo User",
-  "role": "doctor",
-  "institution": "Demo Hospital",
-  "title": "Radiology Specialist"
-}
-```
-
-## Predict Notu
-
-`POST /predict` bir goruntu dosyasi alir. Desteklenen formatlar:
+Model bilgisi:
 
 ```txt
-.jpg, .jpeg, .png, .bmp, .webp
+GET /model-info
 ```
 
-Maksimum dosya boyutu: `10 MB`.
+## PostgreSQL ve Supabase
 
-## PostgreSQL Ayari
+Backend PostgreSQL baglantisini `DATABASE_URL` ortam degiskeninden okur.
 
-Veritabani semasi su dosyada bulunur:
-
-```txt
-backend/db/schema.sql
-```
-
-Backend artik tahmin gecmisi, profil ve KVKK onay kayitlari icin PostgreSQL'i ana veri kaynagi olarak kullanir. Lokal JSON fallback kaldirilmistir.
-
-Backend'in PostgreSQL'e baglanmasi icin `backend/.env` dosyasi olusturulmalidir. Ornek:
+Lokal gelistirme ornegi:
 
 ```txt
 DATABASE_URL=postgresql://postgres:your_password@localhost:5432/lung_xray_db
 DATABASE_CONNECT_TIMEOUT=5
 ```
 
-Ornek dosya:
+Render + Supabase icin ornek:
 
 ```txt
-backend/.env.example
+DATABASE_URL=postgresql://postgres.PROJECT_REF:DB_PASSWORD@aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require
 ```
 
-Alembic migration kullanmak icin:
+Supabase session pooler kullaniliyorsa kullanici adi genellikle:
+
+```txt
+postgres.PROJECT_REF
+```
+
+Sekilde olmalidir. Sifrede URL'yi bozabilecek ozel karakterler varsa Supabase database password degistirilebilir veya URL encode edilmelidir.
+
+Migration calistirma:
 
 ```powershell
 cd C:\Users\Yusuf\Desktop\Lung_Disease_X-Ray_Detection\backend
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\alembic.exe upgrade head
+.\venv\Scripts\python.exe -m alembic upgrade head
 ```
 
-Firebase Authentication baglanana kadar backend demo kullanici bilgilerini kullanabilir:
+## Render Deploy
+
+`render.yaml` dosyasi backend servisini deploy etmek icin hazirlanmistir.
+
+Render ortam degiskenlerinde en az su degerler bulunmalidir:
 
 ```txt
-DEMO_FIREBASE_UID=demo-firebase-user
-DEMO_USER_EMAIL=demo@example.com
-DEMO_USER_ROLE=doctor
+DATABASE_URL
+DATABASE_CONNECT_TIMEOUT=5
+RUN_MIGRATIONS=true
+MODEL_PRELOAD_ON_STARTUP=true
+TORCH_NUM_THREADS=1
+FIREBASE_AUTH_REQUIRED=true
+FIREBASE_PROJECT_ID
+FIREBASE_CREDENTIALS_PATH veya FIREBASE_CREDENTIALS_JSON
+FIREBASE_WEB_API_KEY
 ```
+
+Render uzerinde Supabase kullanildigi icin `DATABASE_URL` manuel secret env olarak girilir.
 
 ## Firebase Authentication
 
@@ -146,61 +156,76 @@ Kullaniciya ait endpointler Firebase ID token ile korunur:
 Authorization: Bearer <firebase_id_token>
 ```
 
-Korunan endpointler:
+Backend token dogrulamak icin Firebase Admin SDK kullanir.
 
-```txt
-GET     /auth/me
-GET     /profile
-PUT     /profile
-POST    /predict
-GET     /history
-DELETE  /history
-GET     /history/{prediction_id}
-DELETE  /history/{prediction_id}
-GET     /consents
-POST    /consents
-```
-
-Backend'in token dogrulayabilmesi icin `backend/.env` dosyasina Firebase ayarlari eklenmelidir:
+Gerekli ayarlar:
 
 ```txt
 FIREBASE_PROJECT_ID=your-firebase-project-id
-FIREBASE_CREDENTIALS_PATH=secrets/firebase-service-account.json
 FIREBASE_AUTH_REQUIRED=true
-FIREBASE_WEB_API_KEY=your-firebase-web-api-key
+FIREBASE_CREDENTIALS_PATH=/etc/secrets/firebase-service-account.json
 ```
 
-`FIREBASE_CREDENTIALS_PATH`, Firebase service account JSON dosyasinin yoludur. Bu dosya repoya eklenmemelidir.
+Render Secret File kullanilmiyorsa service account JSON icerigi:
 
-`FIREBASE_WEB_API_KEY`, Firebase Console > Project settings > General sayfasindaki Web API Key degeridir. Backend token dogrulamak icin buna ihtiyac duymaz; sadece test scripti ile ID token almak icin kullanilir.
-
-## Firebase Test Token Alma
-
-Firebase Authentication > Sign-in method altindan Email/Password provider aktif edilmeli ve test kullanicisi olusturulmalidir.
-
-Test kullanicisi icin ID token almak:
-
-```powershell
-cd C:\Users\Yusuf\Desktop\Lung_Disease_X-Ray_Detection\backend
-.\venv\Scripts\python.exe scripts\get_firebase_id_token.py test@example.com
+```txt
+FIREBASE_CREDENTIALS_JSON={"type":"service_account",...}
 ```
 
-Script sifreyi terminalde gizli olarak ister ve ID token'i ekrana basar.
+Seklinde ortam degiskeni olarak da verilebilir.
 
-## Authenticated Smoke Test
+## Android Uygulamasi
 
-HTTPS server acikken token ile uc uca test:
+Mobil uygulama `android/` klasorundedir.
 
-```powershell
-cd C:\Users\Yusuf\Desktop\Lung_Disease_X-Ray_Detection\backend
-.\venv\Scripts\python.exe scripts\api_smoke_test.py --token "<ID_TOKEN>" --insecure
+Kullanilan ana teknolojiler:
+
+- Kotlin
+- Jetpack Compose
+- Firebase Authentication
+- Retrofit
+- OkHttp
+- Material 3
+
+Backend adresi `android/gradle.properties` veya Gradle property uzerinden ayarlanir:
+
+```txt
+BACKEND_BASE_URL=https://lung-xray-api.onrender.com/
 ```
+
+Temel mobil akis:
+
+```txt
+Kayit ol -> E-postayi dogrula -> Giris yap -> KVKK onayi ver
+-> Rontgen sec -> Analiz et -> Sonucu gor -> Gecmisten kontrol et
+```
+
+## Hesap Silme
+
+Mobil uygulamada profil ekranindan hesap silinebilir.
+
+Backend endpoint:
+
+```txt
+DELETE /profile
+```
+
+Bu islem:
+
+- `users` kaydini siler.
+- `profiles`, `predictions` ve `consent_logs` kayitlarini cascade ile temizler.
+- Firebase Admin SDK uygunsa Firebase kullanicisini de siler.
+- Mobil uygulamada oturum kapatilir ve kullanici giris ekranina doner.
 
 ## Kurulum Kontrolu
 
-`.env`, PostgreSQL ve Firebase ayarlarini kontrol etmek icin:
+Backend ayarlarini kontrol etmek icin:
 
 ```powershell
 cd C:\Users\Yusuf\Desktop\Lung_Disease_X-Ray_Detection\backend
 .\venv\Scripts\python.exe scripts\check_setup.py
 ```
+
+## Not
+
+Bu proje egitim ve prototip amaclidir. Model tahmini tibbi tani olarak kullanilmamalidir.

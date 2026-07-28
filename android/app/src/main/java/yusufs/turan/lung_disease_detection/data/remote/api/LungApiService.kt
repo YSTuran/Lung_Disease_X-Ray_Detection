@@ -12,6 +12,7 @@ import retrofit2.http.Path
 import yusufs.turan.lung_disease_detection.data.remote.dto.AuthMeResponse
 import yusufs.turan.lung_disease_detection.data.remote.dto.ConsentCreateRequest
 import yusufs.turan.lung_disease_detection.data.remote.dto.ConsentResponse
+import yusufs.turan.lung_disease_detection.data.remote.dto.DeleteAccountResponse
 import yusufs.turan.lung_disease_detection.data.remote.dto.DeleteHistoryResponse
 import yusufs.turan.lung_disease_detection.data.remote.dto.HealthResponse
 import yusufs.turan.lung_disease_detection.data.remote.dto.MessageResponse
@@ -60,6 +61,9 @@ interface LungApiService {
     suspend fun updateProfile(
         @Body request: ProfileUpdateRequest
     ): ProfileResponse
+
+    @DELETE("profile")
+    suspend fun deleteAccount(): DeleteAccountResponse
 
     @GET("model-info")
     suspend fun getModelInfo(): ModelInfoResponse

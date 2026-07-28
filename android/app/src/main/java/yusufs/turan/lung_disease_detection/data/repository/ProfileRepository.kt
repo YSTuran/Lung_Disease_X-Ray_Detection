@@ -1,6 +1,7 @@
 package yusufs.turan.lung_disease_detection.data.repository
 
 import yusufs.turan.lung_disease_detection.data.remote.api.LungApiService
+import yusufs.turan.lung_disease_detection.data.remote.dto.DeleteAccountResponse
 import yusufs.turan.lung_disease_detection.data.remote.dto.ProfileResponse
 import yusufs.turan.lung_disease_detection.data.remote.dto.ProfileUpdateRequest
 
@@ -27,6 +28,12 @@ class ProfileRepository(
                     title = title.trim().ifBlank { null }
                 )
             )
+        }
+    }
+
+    suspend fun deleteAccount(): Result<DeleteAccountResponse> {
+        return runCatching {
+            apiService.deleteAccount()
         }
     }
 }

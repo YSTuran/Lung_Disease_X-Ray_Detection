@@ -20,6 +20,8 @@ data class ProfileUiState(
     val title: String = "",
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
+    val isDeletingAccount: Boolean = false,
+    val accountDeleted: Boolean = false,
     val errorMessage: String? = null,
     val infoMessage: String? = null
 )
@@ -115,6 +117,37 @@ class ProfileViewModel(
                         it.copy(
                             isSaving = false,
                             errorMessage = throwable.toUserFriendlyMessage("Profil guncellenemedi.")
+                        )
+                    }
+                }
+        }
+    }
+
+    fun deleteAccount() {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isDeletingAccount = true,
+                    errorMessage = null,
+                    infoMessage = null
+                )
+            }
+
+            profileRepository.deleteAccount()
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isDeletingAccount = false,
+                            accountDeleted = true,
+                            infoMessage = "Hesap ve iliskili veriler silindi."
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    _uiState.update {
+                        it.copy(
+                            isDeletingAccount = false,
+                            errorMessage = throwable.toUserFriendlyMessage("Hesap silinemedi.")
                         )
                     }
                 }

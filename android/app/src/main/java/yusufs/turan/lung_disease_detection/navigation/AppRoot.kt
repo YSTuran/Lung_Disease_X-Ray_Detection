@@ -123,7 +123,8 @@ private fun AuthenticatedGraph(
 
         composable(AppRoutes.PROFILE) {
             ProfileScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onAccountDeleted = authViewModel::signOut
             )
         }
 

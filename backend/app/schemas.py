@@ -39,6 +39,12 @@ class ProfileResponse(BaseModel):
     updated_at: str | None
 
 
+class DeleteAccountResponse(BaseModel):
+    deleted: bool
+    firebase_user_deleted: bool
+    detail: str
+
+
 class ConsentCreate(BaseModel):
     consent_type: str = Field(
         examples=["privacy_notice"],

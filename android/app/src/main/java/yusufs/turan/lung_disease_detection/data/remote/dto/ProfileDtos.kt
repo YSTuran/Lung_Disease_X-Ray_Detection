@@ -14,3 +14,9 @@ data class ProfileResponse(
     val privacy_mode: String,
     val updated_at: String?
 )
+
+data class DeleteAccountResponse(
+    val deleted: Boolean,
+    val firebase_user_deleted: Boolean,
+    val detail: String
+)

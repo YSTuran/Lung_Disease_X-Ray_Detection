@@ -146,3 +146,12 @@ def get_current_user(
         email=decoded_token.get("email"),
         role="user",
     )
+
+
+def delete_firebase_user(firebase_uid: str) -> bool:
+    if not FIREBASE_AUTH_REQUIRED:
+        return False
+
+    initialize_firebase_app()
+    firebase_auth.delete_user(firebase_uid)
+    return True
