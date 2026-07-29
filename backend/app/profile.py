@@ -3,14 +3,14 @@ from typing import Any
 import logging
 
 from .auth import delete_firebase_user
-from .database import get_connection, get_or_create_demo_user
+from .database import get_connection
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_PROFILE = {
-    "display_name": "Demo User",
-    "role": "doctor",
-    "institution": "Demo Hospital",
+    "display_name": None,
+    "role": "user",
+    "institution": None,
     "title": None,
     "privacy_mode": "data_minimization",
     "updated_at": None,
@@ -18,7 +18,10 @@ DEFAULT_PROFILE = {
 
 
 def _resolve_user(user: dict | None) -> dict:
-    return user or get_or_create_demo_user()
+    if user is None:
+        raise ValueError("Authenticated user is required.")
+
+    return user
 
 
 def get_profile(user: dict | None = None) -> dict[str, Any]:

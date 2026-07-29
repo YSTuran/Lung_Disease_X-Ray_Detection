@@ -1,12 +1,15 @@
 from typing import Any
 
-from .database import get_connection, get_or_create_demo_user
+from .database import get_connection
 
 ALLOWED_CONSENT_TYPES = {"privacy_notice", "explicit_consent", "terms"}
 
 
 def _resolve_user(user: dict | None) -> dict:
-    return user or get_or_create_demo_user()
+    if user is None:
+        raise ValueError("Authenticated user is required.")
+
+    return user
 
 
 def list_consents(user: dict | None = None) -> list[dict[str, Any]]:

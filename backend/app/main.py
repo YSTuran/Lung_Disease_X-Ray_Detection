@@ -9,8 +9,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import (
     CORS_ALLOWED_ORIGINS,
     MODEL_PRELOAD_ON_STARTUP,
-    STORE_UPLOADED_IMAGES,
-    UPLOAD_DIR,
 )
 from .routers import auth, consents, history, model_info, prediction, profile, system
 
@@ -33,9 +31,6 @@ async def _warm_up_model():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if STORE_UPLOADED_IMAGES:
-        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-
     warmup_task = None
 
     if MODEL_PRELOAD_ON_STARTUP:

@@ -16,7 +16,6 @@ from .config import (
     FIREBASE_PROJECT_ID,
 )
 from .database import (
-    get_or_create_demo_user,
     get_or_create_user,
     is_database_configured,
 )
@@ -94,12 +93,9 @@ def get_current_user(
     token: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> dict:
     if not FIREBASE_AUTH_REQUIRED:
-        if is_database_configured():
-            return get_or_create_demo_user()
-
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="DATABASE_URL must be configured before using protected endpoints.",
+            detail="Firebase authentication must be enabled before using protected endpoints.",
         )
 
     if token is None or token.scheme.lower() != "bearer":

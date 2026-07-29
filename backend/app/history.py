@@ -2,11 +2,14 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
-from .database import get_connection, get_or_create_demo_user
+from .database import get_connection
 
 
 def _resolve_user(user: dict | None) -> dict:
-    return user or get_or_create_demo_user()
+    if user is None:
+        raise ValueError("Authenticated user is required.")
+
+    return user
 
 
 def add_history_record(record: dict[str, Any], user: dict | None = None) -> dict[str, Any]:

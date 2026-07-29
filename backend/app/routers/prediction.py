@@ -15,8 +15,6 @@ from ..config import (
     MODEL_NAME,
     MODEL_PATH,
     MODEL_VERSION,
-    STORE_UPLOADED_IMAGES,
-    UPLOAD_DIR,
 )
 from ..history import add_history_record
 from ..schemas import PredictionRecord
@@ -79,14 +77,6 @@ async def predict_xray(
     except (UnidentifiedImageError, OSError):
         raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.")
 
-    saved_name = None
-
-    if STORE_UPLOADED_IMAGES:
-        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-        saved_name = f"{uuid4().hex}{suffix or '.png'}"
-        saved_path = UPLOAD_DIR / saved_name
-        saved_path.write_bytes(contents)
-
     try:
         started_at = perf_counter()
         result = await run_in_threadpool(run_model_prediction, image)
@@ -113,8 +103,8 @@ async def predict_xray(
         "input_width": INPUT_SIZE[0],
         "input_height": INPUT_SIZE[1],
         "inference_time_ms": inference_time_ms,
-        "image_stored": STORE_UPLOADED_IMAGES,
-        "saved_as": saved_name,
+        "image_stored": False,
+        "saved_as": None,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 

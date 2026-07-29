@@ -7,9 +7,6 @@ from psycopg.rows import dict_row
 from .config import (
     DATABASE_CONNECT_TIMEOUT,
     DATABASE_URL,
-    DEMO_FIREBASE_UID,
-    DEMO_USER_EMAIL,
-    DEMO_USER_ROLE,
 )
 
 
@@ -89,11 +86,3 @@ def get_or_create_user(
         connection.commit()
 
     return dict(user)
-
-
-def get_or_create_demo_user() -> dict:
-    return get_or_create_user(
-        firebase_uid=DEMO_FIREBASE_UID,
-        email=DEMO_USER_EMAIL,
-        role=DEMO_USER_ROLE,
-    )
